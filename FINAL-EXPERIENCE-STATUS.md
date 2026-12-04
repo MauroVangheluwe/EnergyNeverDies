@@ -150,3 +150,16 @@ Op expliciet vervolgverzoek delen V1 en V2 nu hun actieve camera-/detectieprofie
 ## Fullscreen en camera
 
 V1 deelt nu de presentatiemodule met V2. De canvas vult het scherm zonder de oude 32:9-letterbox. Fullscreen wordt op de hele pagina aangevraagd, zodat de interne camerabron beschikbaar blijft voor live detectie. Er wordt geen nieuwe camera gestart of kalibratie verwijderd; Escape herstelt de editor. Viewportvulling en doorgaande synthetische videoframes zijn gecontroleerd; native fullscreen en de echte plasmabol moeten in gewone Chrome bevestigd worden.
+
+
+## Performancecorrectie online V1–V3 · 4 december 2026
+
+Op expliciete vraag na gemeld haperen met en zonder projectievenster: V1–V3 delen nu een deadlinegebaseerde FPS-begrenzer. De eerdere lus verplaatste het tijdschema na ieder getekend frame, waardoor kleine timingvariaties tot onnodig overslaan konden leiden. De vervanging bewaart de cadans, haalt gemiste frames niet met extra renders in en reset bij zichtbaarheid-/FPS-wijzigingen. Audioklok, analyse, detector, laaginhoud, presets en opslagidentiteiten zijn niet gewijzigd.
+
+Reproduceerbare softwarecontrole met ±0,7 ms variatie: bij 60-Hz-callbacks en doel 60 FPS accepteerde de oude begrenzer 30 renderaanroepen/s en de nieuwe 60. Bij 144 Hz was dit 48 versus 60. Ook 30-FPS-limieten, 120-Hz-callbacks, onderbrekingen en wisselen van limiet zijn gecontroleerd. Dit zijn synthetische schedulercontroles, geen gemeten GPU-, scherm- of fysieke resultaten. De bestaande V3-verificatie (450 frames modulatiepariteit, presets, input en helderheid) slaagt. Syntax, publicatiekopie en diff zijn gecontroleerd.
+
+Het projectievenster gebruikt canvas.captureStream() zonder de eerdere vaste 30-FPS-limiet en volgt wijzigingen van het broncanvas. Er blijft extra compositie-/capturewerk; daadwerkelijke prestaties hangen af van browser, resolutie en hardware.
+
+Een standaard ingeklapte live-performanceweergave toont per experience de recente rendercadans, p95-frame-intervallen, p95-CPU-werk, resolutie, actieve lagen, camera-analysefrequentie, verborgen-tabmomenten en (waar ondersteund) lange hoofdtaken. Een BroadcastChannel meldt andere zichtbare experiencepagina’s op dezelfde oorsprong; dit is geen inventaris van andere websites, browsers of alle GPU-processen. Diagnostiek schrijft geen browseropslag of onderzoeksresultaten. CPU-aanroeptijd is geen GPU-tijd.
+
+De online V3-appcode kwam vóór deze wijziging qua SHA-256 overeen met de lokale appcode. Lokaal en online hebben afzonderlijke instellingen. Gebruik voor verdere vergelijking dezelfde geëxporteerde preset, kwaliteit, FPS, camera en passage; sluit ongebruikte experiences. De browserautomatisering liep bij het openen van de online pagina vast. Daarom is geen gecontroleerde online/lokale browserbenchmark uitgevoerd en wordt geen volledige oplossing of bewezen 60 FPS geclaimd.

@@ -41,7 +41,7 @@ Controleer de publicatie onder **Actions**. Werk steeds in de bronbestanden, nie
 
 Klik **Open projectievenster**. Bij meerdere canvas-/camerabeelden kies je de bron naast de knop. In het nieuwe venster klik je **Fullscreen**; Escape verlaat fullscreen. Aanpassingen blijven in het oorspronkelijke venster en worden live zichtbaar. Audio en camera draaien alleen daar. Voor het dashboard of een volledige pagina kies je **Tabblad of scherm delen** en selecteer je de bron in de browserdialoog. Deze optie hangt af van browserondersteuning en vereist expliciete toestemming via die dialoog.
 
-Dit is een digitale spiegeling van één bestaande beeldbron, geen afzonderlijke Full HD-projectoroutput. De preview behoudt de beeldverhouding en is begrensd op maximaal 30 beelden per seconde. Houd de bedieningspagina zichtbaar: verborgen tabbladen kunnen door de browser worden vertraagd. Navigeren of herladen van de bronpagina sluit de preview; open hem daarna opnieuw. Sta pop-ups toe wanneer de browser het venster blokkeert.
+Dit is een digitale spiegeling van één bestaande beeldbron, geen afzonderlijke Full HD-projectoroutput. De preview behoudt de beeldverhouding en volgt de frames van het broncanvas. Houd de bedieningspagina zichtbaar: verborgen tabbladen kunnen door de browser worden vertraagd. Navigeren of herladen van de bronpagina sluit de preview; open hem daarna opnieuw. Sta pop-ups toe wanneer de browser het venster blokkeert.
 
 ## Browseropslag
 

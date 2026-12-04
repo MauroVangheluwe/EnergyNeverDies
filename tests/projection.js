@@ -38,7 +38,7 @@ async function connect() {
   const source = sources[Number(choice.value)];
   if (!source) throw Error('Open eerst een test of experience om een beeld te projecteren.');
   if (source instanceof HTMLCanvasElement) {
-    stream = source.captureStream(30); ownsStream = true;
+    stream = source.captureStream(); ownsStream = true;
   } else {
     stream = source.srcObject;
     if (!stream) throw Error('Start eerst de camera bij het experiment.');
