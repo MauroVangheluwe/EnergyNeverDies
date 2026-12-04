@@ -37,6 +37,14 @@ Controleer de publicatie onder **Actions**. Werk steeds in de bronbestanden, nie
 
 ## Opslag en cameratoegang online
 
+## Apart projectievenster
+
+Klik **Open projectievenster**. Bij meerdere canvas-/camerabeelden kies je de bron naast de knop. In het nieuwe venster klik je **Fullscreen**; Escape verlaat fullscreen. Aanpassingen blijven in het oorspronkelijke venster en worden live zichtbaar. Audio en camera draaien alleen daar. Voor het dashboard of een volledige pagina kies je **Tabblad of scherm delen** en selecteer je de bron in de browserdialoog. Deze optie hangt af van browserondersteuning en vereist expliciete toestemming via die dialoog.
+
+Dit is een digitale spiegeling van één bestaande beeldbron, geen afzonderlijke Full HD-projectoroutput. De preview behoudt de beeldverhouding en is begrensd op maximaal 30 beelden per seconde. Houd de bedieningspagina zichtbaar: verborgen tabbladen kunnen door de browser worden vertraagd. Navigeren of herladen van de bronpagina sluit de preview; open hem daarna opnieuw. Sta pop-ups toe wanneer de browser het venster blokkeert.
+
+## Browseropslag
+
 GitHub Pages gebruikt HTTPS, zodat de browser om cameratoegang kan vragen. Geef daarvoor toestemming. Audio start na een gebruikersactie.
 
 localStorage en IndexedDB blijven per browser en oorsprong gescheiden. Online verschijnen je lokale notities, uploads, presets en kalibratie dus niet automatisch. Exporteer belangrijke gegevens lokaal en importeer ondersteunde configuraties online. De bestaande opslag wordt niet verplaatst of overschreven. Voor de persoonlijke V3-compositie kun je `submission-backup/energy-never-dies-v3.json` importeren. Lokale bediening blijft beschikbaar via Live Server, ook zonder internet.
