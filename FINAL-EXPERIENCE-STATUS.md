@@ -163,3 +163,31 @@ Het projectievenster gebruikt canvas.captureStream() zonder de eerdere vaste 30-
 Een standaard ingeklapte live-performanceweergave toont per experience de recente rendercadans, p95-frame-intervallen, p95-CPU-werk, resolutie, actieve lagen, camera-analysefrequentie, verborgen-tabmomenten en (waar ondersteund) lange hoofdtaken. Een BroadcastChannel meldt andere zichtbare experiencepagina’s op dezelfde oorsprong; dit is geen inventaris van andere websites, browsers of alle GPU-processen. Diagnostiek schrijft geen browseropslag of onderzoeksresultaten. CPU-aanroeptijd is geen GPU-tijd.
 
 De online V3-appcode kwam vóór deze wijziging qua SHA-256 overeen met de lokale appcode. Lokaal en online hebben afzonderlijke instellingen. Gebruik voor verdere vergelijking dezelfde geëxporteerde preset, kwaliteit, FPS, camera en passage; sluit ongebruikte experiences. De browserautomatisering liep bij het openen van de online pagina vast. Daarom is geen gecontroleerde online/lokale browserbenchmark uitgevoerd en wordt geen volledige oplossing of bewezen 60 FPS geclaimd.
+
+
+## Lokale camera-previewcorrectie · wacht op beoordeling
+
+Na gemeld schokkerig camerabeeld zijn in V1–V3 de ruwe preview en analyse gescheiden. Voorheen tekenden beide previewcanvassen alleen tijdens analyse, met een extra wachttijd van minimaal 100 ms: maximaal 10 updates/s en soms lager bij ongunstige timing. De gedeelde CameraPreview tekent nu rechtstreeks vanaf dezelfde videobron bij unieke nieuwe videoframes, met de bestaande cirkeloverlays. Browsers zonder requestVideoFrameCallback gebruiken de bestaande pollinglus. Geen extra pixeluitlezing, tweede stream of detectorpass voor de ruwe preview. De filterpreview blijft gekoppeld aan echte analyseframes, met maximaal 30 updates/s. Een opgeslagen analysefrequentie van 10 Hz blijft 10 Hz; deze instelling wordt niet verhoogd. Verborgen previews en Present tekenen geen extra camerapreview.
+
+Captureconstraints, camera-exposure, beeldanalyse, detectors, thresholds, kalibratiesignatuur en opslagidentiteiten zijn ongewijzigd. De diagnostiek onderscheidt nu gerapporteerde camera-FPS, gedecodeerde FPS, zichtbare preview-FPS en analyse-Hz.
+
+Gecontroleerd: synthetische 30-FPS-videoframes (geen dubbele previewdraws), verborgen/niet gereed, overlayrefresh en reset; bestaande V1-runtime-/workflowchecks voor detectie, opslag/kalibratie, unieke frames en 10/15/20/30 Hz; bestaande V3-verificatie; syntax, publicatiekopie en diff. Een eerste workflowcheck wees op ontbrekende document.body in de softwarefixture; de zichtbaarheidscontrole is net als de bestaande code defensief gemaakt en de check slaagt daarna. Geen fysieke camera- of soepelheidsmeting uitgevoerd. Wijzigingen blijven lokaal, zonder commit/push/publicatie, tot expliciete goedkeuring van de gebruiker.
+
+
+## Lokale V2-audiokoppelingdiagnostiek · wacht op beoordeling
+
+Na gemeld ontbreken van zichtbare audioreactie: V2 toont onder iedere audiokoppeling de actuele bronwaarde, de werkelijk gefilterde bijdrage uit de bestaande Modulation en de uiteindelijke parameterwaarde uit de renderstates. Updates volgen de bestaande UI-cadans; geen extra analyse, modulatie of renderloop. Meldingen onderscheiden uitgeschakelde koppeling/laag/audio, nul globale invloed, Solo, drempel, pauze en bereikte parametergrenzen. Advanced-titels worden na wijzigen van bron/doel direct bijgewerkt. Detector, audiowaarden, mappingberekeningen, presets en opslag zijn niet gewijzigd.
+
+Een softwaredoorloop met de bestaande Breath-JSON en nagebouwde screenshotinstellingen (niet de actuele gebruikerspreset) leverde intensiteit 0,44–0,754 en vervorming 0,35–0,595 op. Dit toont uitsluitend dat deze codeweg waarden kan doorgeven; het bewijst geen zichtbaar effect of oorzaak in de browser van de gebruiker. De diagnostische formaat-/redencontroles en de bestaande V2-softwarechecks slagen. Geen gecontroleerde visuele browservalidatie uitgevoerd. Deze wijziging blijft lokaal; geen commit of publicatie zonder expliciete toestemming.
+
+
+## Lokale V2-hoofdkleurcorrectie · wacht op beoordeling
+
+Warmteveld heeft vaste oranje kleurkeyframes. De bestaande laagkleurpicker wijzigde uitsluitend de basiswaarde, die door Modulation bij het volgende frame weer door de tijdlijnkleur werd vervangen. Dit is met een softwarefixture gereproduceerd. Een handmatig gekozen hoofdkleur zet in V2 nu uitsluitend colorTimeline op false; de renderkopie slaat dan alleen kleurkeyframes over. Originele keyframes, opacity-tijdlijn, mappings, triggers en V1-modules blijven behouden. Paletten & kleurverloop bevat Kleur uit tijdlijn om deze invloed opnieuw in te schakelen. De hoofdkleurpicker, Kleur 1, Hex 1 en Palet op alle lagen volgen dezelfde regel. Oudere presets zonder deze nieuwe keuze behouden hun bestaande gedrag. Audiokleur en interactieve kleurreacties blijven onafhankelijk werkzaam.
+
+Softwarecontrole: oorspronkelijke oranje overschrijving, handmatig blauw, behoud van opacity/keyframes en herstel van de kleurentijdlijn slagen in V2 en V1-compatibiliteitsmodus. De eerste kleurassertie onderscheidde hoofd-/kleine letters in equivalente hexkleuren; de vergelijking is genormaliseerd en opnieuw geslaagd. Bestaande V2-checks, syntax en publicatiekopie slagen. Geen fysieke of visuele browservalidatie. Alleen lokaal; geen commit of publicatie zonder akkoord.
+
+
+### Publicatie van bovenstaande lokale correcties
+
+De gebruiker heeft na de kleurcorrectie expliciet opdracht gegeven om de lokale camera-previewcorrectie, V2-audiokoppelingdiagnostiek en V2-hoofdkleurcorrectie te pushen. De eerder vermelde wachtstatus is daarmee opgeheven voor deze wijzigingen. V2-softwarechecks, camera-workflowcheck, syntax, diff en publicatiekopie zijn vóór de push opnieuw gecontroleerd. Dit voegt geen fysieke onderzoeksresultaten toe.

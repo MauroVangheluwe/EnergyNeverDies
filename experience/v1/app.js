@@ -12,7 +12,7 @@ import {buildAudioTimeline} from './timeline.mjs';
 import {FrameMetrics} from '../../tests/experience/model.mjs';
 import {makePreset,PRESETS,BLENDS} from '../../tests/layers/model.mjs';
 const $=id=>document.getElementById(id),store=new ExperienceStore();let config=store.config,selected=config.layers[0].id,tab='Experience',renderer,audio=new AudioClock(),modulation=new Modulation(),plasma,latestDetection={},interactionManager=new InteractionManager(),contacts=interactionManager.contacts,contactCount=0,preparing=null,assetsReady=false,loadedConfig=Boolean(localStorage.getItem('end-experience-v1')),last=performance.now(),lastDraw=0,lastUI=0,metrics=new FrameMetrics(),benchmark=null,benchmarks=[],errors=[],timelineZoom=1,timelinePan=0,suggestion=null,stopped=false,fallback=false;
-const pacer=new FramePacer(),performanceMonitor=createPerformanceMonitor(()=>({version:'V1',name:config?.name,quality:config?.quality,fps:config?.fps,width:renderer?.canvas.width,height:renderer?.canvas.height,layers:renderer?.activeLayerCount??0,cameraHz:latestDetection.analysisFPS}));
+const pacer=new FramePacer(),performanceMonitor=createPerformanceMonitor(()=>({version:'V1',name:config?.name,quality:config?.quality,fps:config?.fps,width:renderer?.canvas.width,height:renderer?.canvas.height,layers:renderer?.activeLayerCount??0,cameraHz:latestDetection.analysisFPS,cameraPreviewHz:latestDetection.previewFPS,cameraDecodedFPS:latestDetection.decodedFPS,cameraCaptureFPS:latestDetection.camera?.frameRate}));
 document.addEventListener('visibilitychange',()=>{pacer.reset();last=performance.now();});
 const message=t=>$('message').textContent=t;
 const sharedCamera=new SharedCamera(config,'V1');

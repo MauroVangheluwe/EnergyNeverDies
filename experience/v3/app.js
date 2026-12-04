@@ -12,7 +12,7 @@ import {setupDetectionUI} from './detection-ui.js';
 import {setupPresentation} from '../shared/presentation.mjs';
 const $=id=>document.getElementById(id),store=new ExperienceStore(),audio=new AudioClock(),interaction=new InteractionManager(),modulation=new Modulation(),phases=new Map(),audioResponse=new AudioResponse();
 let config=store.config,plasma,renderer,detectionUI,tab='Experience',ready=false,loading=null,last=performance.now(),lastDraw=0,lastUI=0,stopped=false,liveEnvelope=0,frames=[],errors=[],renderConfigCache=null,poorSince=null;
-const pacer=new FramePacer(),performanceMonitor=createPerformanceMonitor(()=>({version:'V3',name:config?.name,quality:config?.quality,fps:config?.fps,width:renderer?.canvas.width,height:renderer?.canvas.height,layers:renderer?.activeLayerCount??0,cameraHz:plasma?.snapshot().analysisFPS}));
+const pacer=new FramePacer(),performanceMonitor=createPerformanceMonitor(()=>({version:'V3',name:config?.name,quality:config?.quality,fps:config?.fps,width:renderer?.canvas.width,height:renderer?.canvas.height,layers:renderer?.activeLayerCount??0,cameraHz:plasma?.snapshot().analysisFPS,cameraPreviewHz:plasma?.snapshot().previewFPS,cameraDecodedFPS:plasma?.snapshot().decodedFPS,cameraCaptureFPS:plasma?.camera.stream?.getVideoTracks()[0]?.getSettings().frameRate}));
 document.addEventListener('visibilitychange',()=>{pacer.reset();last=performance.now();});
 const message=t=>$('message').textContent=t;
 function error(t){errors.push({time:new Date().toISOString(),message:t});errors=errors.slice(-10);message(t);}
