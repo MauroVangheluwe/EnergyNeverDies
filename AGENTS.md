@@ -275,3 +275,10 @@ Dit zijn ontwerprichtingen op basis van de aangeleverde bevindingen. Wijzig de f
 - Gebruik de werkelijk actuele V1-werksessie als beschermde `Energy Never Dies — Original`, met dezelfde V1-rendering en neutrale globale factoren. Ontbreekt de bron, vraag een JSON-import in de interface; gebruik geen verzonnen of standaardcompositie als vervanging. Een eenmaal vastgelegde Original wordt niet stilzwijgend vervangen.
 - V3 bewaart afzonderlijk onder `end-experience-v3`, `end-experience-v3-measurements` en `end-v3-camera-device`. Named presets worden niet door autosave overschreven; visuele presetwissels behouden de actieve camera/baseline. V1/V2-opslag wordt alleen gelezen. De cameralease blijft gedeeld voor één actieve stream.
 - Behoud de oorspronkelijke lagen, mappings, tijdlijn en triggers achterliggend. Live Plasma Energy is optioneel en gebruikt dezelfde camera-analyse; wijzigingen aan gedeelde V1/V2-modules zijn voor V3 niet toegestaan. Bediening, uitgevoerde softwarecontroles en beperkingen staan in `V3-STATUS.md`.
+
+## Begeleide afstelling en ruimteprofielen — expliciete vervolgopdracht
+
+- De gebruiker vroeg de begeleide afstelling als vaste tweede methode naast de huidige cameramethode in V1, V2 en V3. Gedeelde code staat in `experience/shared/` (`calibration-session.mjs`, `calibration-guide.mjs`/`.css`, `room-profiles.mjs`); V1/V2/V3 sluiten enkel aan, zonder wijzigingen aan visuals, audio of detectorberekening.
+- Ruimteprofielen (afstelling per ruimte/belichting) staan in één gedeelde bibliotheek `end-experience-room-profiles`. Kopieer bestaande cameraprofielen, verwijder of overschrijf geen originele V2/V3-profielen. Laden blijft ongedaan te maken.
+- Een voorstel wordt pas actief na een aparte controle en de keuze van de gebruiker. Claim geen fysieke betrouwbaarheid op basis van softwaretests. Details in `V3-STATUS.md`.
+

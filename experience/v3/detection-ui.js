@@ -1,3 +1,4 @@
+import {setupCalibrationGuide} from '../shared/calibration-guide.mjs';
 // Versiegebonden camera-UI uit V2; de werkende detectorberekening blijft ongewijzigd.
 import {cameraProfile as baseCameraProfile,snapshotCamera,v1CameraProfiles,tunedDetection,restoreTuning} from '../v2/camera-profiles.mjs';
 import {validationSummary} from './detection.js';
@@ -38,5 +39,6 @@ $('recommend').onclick=()=>{const rows=plasma.rows.filter(r=>r.valid&&r.role==='
 function readSavedDetection(){try{const d=JSON.parse(localStorage.getItem('end-experience-v2'))?.config?.detection;return d?Object.fromEntries(['mode','activationThreshold','releaseThreshold','smoothingMs','activationMs','releaseMs','calibrationMs','analysisHz'].map(k=>[k,d[k]])):null;}catch{return 'Opslag niet leesbaar';}}
 function drawDetection(){const c=$('detection-chart'),ctx=c.getContext('2d'),history=plasma.history.filter(Number.isFinite),on=plasma.detector.thresholds().on,off=plasma.detector.thresholds().off,max=Math.max(3,on*1.5,...history);ctx.fillStyle='#000';ctx.fillRect(0,0,c.width,c.height);for(const [n,col] of [[on,'#FF4A1C'],[off,'#888']]){ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(0,c.height-n/max*c.height);ctx.lineTo(c.width,c.height-n/max*c.height);ctx.stroke();}ctx.strokeStyle='#fff';ctx.beginPath();history.forEach((v,i)=>{const x=i/180*c.width,y=c.height-v/max*c.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
 
-return {render:renderDetection,draw:drawDetection,syncProfiles:syncCameraProfiles};
+const guide=setupCalibrationGuide({plasma,getConfig:api.getConfig,save,refresh:renderDetection,download,message,validationSummary,loadProfile:value=>loadCameraProfile(value,null),source:'V3'});
+return {render(){renderDetection();guide.refresh();},draw(){drawDetection();guide.draw();},suspend:guide.suspend,syncProfiles:syncCameraProfiles};
 }

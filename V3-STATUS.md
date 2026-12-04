@@ -28,4 +28,23 @@ De bestaande V3-verificatie slaagt, inclusief 450 frames V1-modulatiepariteit zo
 
 Een visuele browsercontrole kon niet worden uitgevoerd: de browserconnector vraagt een netwerkpolicy/app-update. Geen fysieke FPS-, camera- of artistieke resultaten geclaimd. De gebruiker heeft deze uitbreiding expliciet goedgekeurd voor publicatie. De bestaande V3-verificatie, syntax, diff en publicatiekopie zijn vóór de push opnieuw gecontroleerd. De publicatie bevat geen browserpresets van de gebruiker en schrijft de online named presets niet automatisch over.
 
+## Begeleide afstelling en ruimteprofielen — V1, V2 en V3
+
+In het camerapaneel van V1 (Plasma Detection), V2 (Interaction) en V3 (Plasma Detection) staat **Afstellen: Huidige methode / Begeleide afstelling**. De huidige methode blijft ongewijzigd; de begeleide afstelling is de vaste tweede optie. De laatst gekozen methode wordt per browser onthouden.
+
+**Begeleide afstelling**
+1. Voorbereiding: belichting (automatisch of vastzetten als de camera dat ondersteunt) en pixelselectie.
+2. Meet zonder aanraking, met ruimtelicht en projectie in gebruikstoestand.
+3. Markeer echte aanrakingen (knop of spatie), minstens drie keer, minstens 20 stabiele meetpunten per toestand.
+4. Bereken voorstel: aanraakgrens tussen p95 zonder en p20 met aanraking. Bij gedeeltelijke overlap het beste compromis met het verwachte aandeel gemiste en valse meetmomenten; verhoogt aanraking de score nauwelijks, dan geen voorstel. Live verdeling (grijs: rust, oranje: aanraking) en aandeel meetellende pixels in het paneel.
+5. Aparte controle met nieuwe aanrakingen, daarna pas **Gebruik deze afstelling**. Bijstellen vraagt een nieuwe controle. **Vorige afstelling herstellen** blijft beschikbaar.
+
+**Ruimteprofielen** (balk *Ruimte:* bovenaan het camerapaneel, in beide methodes)
+- **Bewaar als ruimte** met een naam (bv. "Buda · donker") bewaart bolselectie, pixeldrempel, detectiegrenzen, kalibratie, camera en belichting. Dezelfde naam werkt het profiel bij.
+- **Laden** zet die afstelling terug in de huidige versie; **Vorige afstelling terugzetten** maakt het laden ongedaan. **Verwijderen** vraagt een tweede klik.
+- Eén bibliotheek voor V1, V2 en V3 onder `end-experience-room-profiles` in deze browser (per adres: Live Server en GitHub Pages hebben elk hun eigen opslag). Bestaande V2/V3-cameraprofielen worden eenmalig gekopieerd; de originelen blijven staan.
+- Bij gewijzigd licht blijft opnieuw kalibreren nodig; een profiel garandeert geen fysieke betrouwbaarheid.
+
+Bestanden: `experience/shared/calibration-session.mjs` (berekening), `calibration-guide.mjs` + `.css` (UI), `room-profiles.mjs` (opslag). Aansluiting in `v1/app.js`, `v2/app.js` en `v3/detection-ui.js`; geen wijzigingen aan visuals, audio of detectorberekening. Softwarecontrole: `node experience/shared/calibration-verify.mjs` (gesimuleerde meetwaarden) naast de bestaande V1/V2/V3-verificaties. Laadcontrole in de browser zonder console-fouten; geen fysieke camera- of aanrakingstest uitgevoerd.
+
 Zie `FINAL-EXPERIENCE-STATUS.md` voor de eerdere architectuur en versiegeschiedenis.
