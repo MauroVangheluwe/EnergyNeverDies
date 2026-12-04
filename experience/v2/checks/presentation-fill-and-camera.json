@@ -1,0 +1,55 @@
+{
+  "kind": "Softwarecontrole met gesimuleerde camera; geen fysieke plasmaboldetectie",
+  "reports": [
+    {
+      "version": "v2",
+      "viewport": [
+        1440,
+        900
+      ],
+      "stage": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "canvas": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "native": false,
+      "frames": 21,
+      "paused": false,
+      "streamLive": "live",
+      "fit": "cover",
+      "framesDuringPresentation": 21
+    },
+    {
+      "version": "v1",
+      "viewport": [
+        1440,
+        900
+      ],
+      "stage": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "canvas": [
+        0,
+        0,
+        1440,
+        900
+      ],
+      "native": false,
+      "frames": 43,
+      "paused": false,
+      "streamLive": "live",
+      "fit": "cover",
+      "framesDuringPresentation": 22
+    }
+  ]
+}

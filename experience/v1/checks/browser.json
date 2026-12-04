@@ -1,0 +1,75 @@
+{
+  "kind": "Technische headless Chrome/SwiftShader-controle, synthetische camera; geen fysieke validatie",
+  "assetLoading": {
+    "title": "V1 — Energy Never Dies",
+    "tabs": 10,
+    "status": "Breath + originele pre-analysis + aanvullende transientwaarden gereed.",
+    "message": ""
+  },
+  "rendering": [
+    {
+      "mode": "identical",
+      "sum": 25768276,
+      "layers": 6
+    },
+    {
+      "mode": "mirrored",
+      "sum": 25768267,
+      "layers": 6
+    },
+    {
+      "mode": "continuous",
+      "sum": 23883021,
+      "layers": 6
+    }
+  ],
+  "fullHDRender": true,
+  "manualHoldRelease": true,
+  "syntheticCameraStartStop": true,
+  "presetSaved": true,
+  "shortBenchmark": {
+    "rolling": {
+      "frames": 344,
+      "averageFPS": 9.494395822465837,
+      "minFPS": 0.6897027381198703,
+      "maxFPS": 60.24096385542697,
+      "meanFrameTimeMs": 105.32529069767445,
+      "p95FrameTimeMs": 150,
+      "framesOver25ms": 329,
+      "hiddenFrameIntervals": 0,
+      "possibleThrottling": false,
+      "errors": []
+    },
+    "activeLayers": 3,
+    "renderResolution": [
+      960,
+      540
+    ],
+    "cameraAnalysisHz": 7.153075825043528,
+    "benchmark": {
+      "durationSeconds": 15.08079999997616,
+      "metrics": {
+        "frames": 128,
+        "averageFPS": 8.486544186385727,
+        "minFPS": 5.455537370431009,
+        "maxFPS": 59.880239520968516,
+        "meanFrameTimeMs": 117.83359375,
+        "p95FrameTimeMs": 149.90000000000146,
+        "framesOver25ms": 126,
+        "hiddenFrameIntervals": 0,
+        "possibleThrottling": false,
+        "errors": []
+      },
+      "quality": "low",
+      "layers": 3,
+      "resolution": [
+        960,
+        540
+      ],
+      "errors": [],
+      "definition": "rAF, geen GPU-belasting; twee previews van één render"
+    },
+    "errors": []
+  },
+  "errors": []
+}

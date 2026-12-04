@@ -1,0 +1,18 @@
+import {wrap,exactConfig,visualSnapshot,ORIGINAL} from './model.mjs';
+import {clone} from '../v1/model.mjs';
+export const KEY='end-experience-v3';
+export class ExperienceStore{
+ constructor(storage=globalThis.localStorage){this.storage=storage;this.config=null;this.saved=[];this.original=null;this.activeId=ORIGINAL;this.snapshot='';this.lastSavedAt=null;try{const d=JSON.parse(storage.getItem(KEY)||'null');if(d){if(d.config)this.config=wrap(d.config);this.original=d.original?wrap(d.original):null;this.saved=d.saved||[];this.activeId=d.activeId||ORIGINAL;this.snapshot=d.snapshot||'';this.lastSavedAt=d.lastSavedAt||null;this.source=d.source;}}catch(e){this.error=e.message;}
+ if(!this.config){try{const v1=JSON.parse(storage.getItem('end-experience-v1')||'null');if(v1?.config){this.setOriginal(v1.config,'Actuele V1-werksessie uit deze browser · '+new Date().toISOString());}}catch(e){this.error='V1-werksessie niet leesbaar: '+e.message;}}
+ }
+ get all(){return [...(this.original?[{id:ORIGINAL,name:'Energy Never Dies — Original',payload:this.original,readonly:true,kind:'experience'}]:[]),...this.saved.filter(p=>p.kind==='experience')];}
+ get dirty(){return !!this.config&&visualSnapshot(this.config)!==this.snapshot;}
+ save(config=this.config){this.config=config;try{this.storage.setItem(KEY,JSON.stringify({config,saved:this.saved,original:this.original,activeId:this.activeId,snapshot:this.snapshot,lastSavedAt:this.lastSavedAt,source:this.source}));return true;}catch{return false;}}
+ setOriginal(value,source){if(this.original)throw Error('Original bestaat al en wordt niet overschreven. Importeer als eigen preset.');this.config=wrap(value);this.original=clone(this.config);this.source=source;this.activeId=ORIGINAL;this.snapshot=visualSnapshot(this.config);this.lastSavedAt=new Date().toISOString();this.save();return this.config;}
+ capture(name){name=String(name||'').trim();if(!name)throw Error('Geef je preset een naam.');const p={id:crypto.randomUUID(),kind:'experience',name,payload:clone(this.config),updatedAt:new Date().toISOString()};this.saved.push(p);this.activeId=p.id;this.snapshot=visualSnapshot(this.config);this.lastSavedAt=p.updatedAt;this.save();return p;}
+ updateActive(){const p=this.saved.find(p=>p.id===this.activeId&&p.kind==='experience');if(!p)throw Error('Original is beschermd. Kies Opslaan als nieuw.');p.payload=clone(this.config);p.updatedAt=new Date().toISOString();this.snapshot=visualSnapshot(this.config);this.lastSavedAt=p.updatedAt;this.save();}
+ restore(id){const p=this.all.find(p=>p.id===id);if(!p)throw Error('Preset niet gevonden.');const next=wrap(p.payload);if(this.config)for(const k of ['detection','manualBaseline','cameraProfileId','sharedCameraDevice'])next[k]=clone(this.config[k]??null);this.activeId=id;this.config=next;this.snapshot=visualSnapshot(next);this.lastSavedAt=p.updatedAt||null;this.save();return next;}
+ saveCamera(name,payload){const p={id:crypto.randomUUID(),kind:'calibration',name,payload:clone(payload),createdAt:new Date().toISOString()};this.saved.push(p);this.save();return p;}
+ import(data){const raw=data.config||data.payload||data;if(!this.original)return this.setOriginal(raw,'V1-configuratie via JSON-import · '+new Date().toISOString());const next=wrap(raw);for(const k of ['detection','manualBaseline','cameraProfileId','sharedCameraDevice'])next[k]=clone(this.config[k]??null);this.config=next;this.capture(data.name||raw.name||'Geïmporteerde experience');return next;}
+ export(){return {kind:'energy-experience-v3-bundle',schemaVersion:1,name:this.all.find(p=>p.id===this.activeId)?.name||this.config.name,config:clone(this.config),source:this.source};}
+}

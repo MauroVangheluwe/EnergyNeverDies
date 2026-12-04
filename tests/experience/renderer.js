@@ -1,0 +1,16 @@
+import {vertex,fragment} from './shaders.mjs';
+import {EFFECTS,QUALITIES,STATES,clamp} from './model.mjs';
+export class VisualRenderer{
+ constructor(canvas,onError=()=>{}){this.canvas=canvas;this.onError=onError;this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!this.gl)throw Error('WebGL is niet beschikbaar. De Canvas-tests blijven via de uitgebreide bediening beschikbaar.');this.init();canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.lost=true;onError('WebGL-context verloren; stop en herlaad de test.');});canvas.addEventListener('webglcontextrestored',()=>{try{this.init();this.lost=false;}catch(e){onError(e.message);}});}
+ init(){const gl=this.gl,compile=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);this.program=gl.createProgram();gl.attachShader(this.program,vs);gl.attachShader(this.program,fs);gl.linkProgram(this.program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));gl.useProgram(this.program);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(this.program,'aPosition');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);this.locations={};for(const name of ['Resolution','Time','Mode','Next','Blend','Two','Layout','Mirror','Symmetry','Color','State','Energy','Source','Reaction'])this.locations[name]=gl.getUniformLocation(this.program,'u'+name);}
+ resize(quality){const [w,h]=QUALITIES[quality]||QUALITIES.medium;if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}this.gl.viewport(0,0,w,h);}
+ render(time,scenes,{quality='medium',color='#ff4a1c',two=false,layout=0,mirror=false,symmetry=false,source={x:.5,y:.5},reaction=2,contact=0,values=STATES.Calm,mod={}}={}){
+  if(this.lost)return;this.resize(quality);const gl=this.gl,L=this.locations;gl.useProgram(this.program);const one=(n,v)=>gl.uniform1f(L[n],v);const a=scenes[0]?.type||'filaments',b=scenes[1]?.type||a;
+  one('Time',time);one('Mode',Math.max(0,EFFECTS.indexOf(a)));one('Next',Math.max(0,EFFECTS.indexOf(b)));one('Blend',scenes[1]?.weight||0);one('Two',two?1:0);one('Layout',layout);one('Mirror',mirror?1:0);one('Symmetry',symmetry?1:0);one('Reaction',reaction);gl.uniform2f(L.Resolution,this.canvas.width,this.canvas.height);gl.uniform2f(L.Source,source.x,source.y);
+  const rgb=color.match(/[0-9a-f]{2}/gi)?.map(n=>parseInt(n,16)/255)||[1,.29,.11];gl.uniform3f(L.Color,...rgb);
+  gl.uniform4f(L.State,clamp(values.speed+(mod.speed||0),.1,3),clamp(values.warp+(mod.warp||0)+contact*.4,0,3),clamp(values.density+(mod.density||0),.15,1.7),clamp(values.growth+(mod.growth||0),.25,2));
+  gl.uniform4f(L.Energy,clamp(values.light+(mod.light||0)*.35,.2,2),clamp(values.branch+(mod.branch||0)+contact*.5,0,2),clamp(values.transform+(mod.transform||0),0,2),contact);
+  gl.drawArrays(gl.TRIANGLES,0,6);
+ }
+ dispose(){this.gl.deleteProgram(this.program);}
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Kopieer deze basis alleen bij een expliciet gevraagde nieuwe test.
+     Vervang testnummer, titel en vraag; verbind de experimentbediening met testspecifieke JS.
+     Behoud lege resultaatvelden en de standaardstatus 'Nog te testen'. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 — Plasma Transformation</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="plasma.css">
+</head>
+<body class="test-page" data-test-id="06" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 06</span></p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Plasma Transformation</h1>
+    <p class="intro">Hoe kan ik de echte energiestralen van de plasmabol omvormen tot abstracte projectiebeelden?</p>
+  </div>
+  <section class="experiment" aria-label="Interactief experiment">
+    <div class="toolbar">
+      <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+      <span id="camera-status" class="status" role="status">Camera uit</span>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="experiment-previews plasma-previews">
+      <section><h3>Origineel</h3><div class="preview" id="live-preview"><span class="placeholder" id="placeholder">Start de camera om te beginnen.</span><canvas id="live" hidden aria-label="Origineel camerabeeld met verstelbare selectiecirkel"></canvas></div></section>
+      <section><h3>Transformatie</h3><div class="preview"><canvas id="output" width="1920" height="1080" aria-label="Getransformeerde energiestralen op zwarte achtergrond"></canvas></div></section>
+    </div>
+    <video id="video" autoplay playsinline muted hidden></video>
+    <div class="actions">
+      <label class="effect-select" for="effect">Effect <select id="effect"><option value="glow">Glow</option><option value="trails">Trails</option><option value="particles">Particles</option><option value="distortion">Distortion</option><option value="expansion">Expansion</option></select></label>
+      <button id="fullscreen" disabled>Fullscreen ↗</button><button id="reset">Reset</button><button id="capture" class="subtle" disabled>Screenshot beide ↓</button>
+    </div>
+    <div class="visual-controls">
+      <label for="threshold">Helderheidsdrempel <output id="threshold-value">110</output><input id="threshold" type="range" min="0" max="255" value="110"></label>
+      <label for="intensity">Intensiteit <input id="intensity" type="range" min="0" max="2" value="1" step="0.05"></label>
+      <label for="speed" id="speed-control" hidden>Bewegingssnelheid <input id="speed" type="range" min="0" max="3" value="1" step="0.05"></label>
+      <label for="palette">Kleur <select id="palette"><option value="original">Originele plasmakleuren</option><option value="custom">Eigen kleur</option></select><input id="color" type="color" value="#ff4a1c" aria-label="Eigen plasmakleur" hidden></label>
+    </div>
+    <p class="hint">Sleep de cirkel rond de bol; versleep het vierkant om te schalen.</p>
+  </section>
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <div class="effects-comparison"><table><caption>Vergelijking van de vijf effecten</caption><thead><tr><th scope="col">Effect</th><th scope="col">Mijn bevindingen</th></tr></thead><tbody><tr><th scope="row">Glow</th><td>Interessant, maar te fel en schokkerig.</td></tr><tr><th scope="row">Trails</th><td>Past goed bij het concept.</td></tr><tr><th scope="row">Particles</th><td>Interessant, maar onvoldoende duidelijk en te veel visuele ruis op de achtergrond.</td></tr><tr><th scope="row">Distortion</th><td>Interessant bij lagere intensiteit, maar nog schokkerig.</td></tr><tr><th scope="row">Expansion</th><td>De oorspronkelijke energiestralen zijn na verloop van tijd nauwelijks herkenbaar. Past minder goed bij het concept.</td></tr></tbody></table></div>
+
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations">Ik heb vijf verschillende effecten getest op het live camerabeeld van de plasmabol. Glow, trails, particles en distortion vind ik het interessantst. Door de instellingen aan te passen, kreeg ik bij sommige effecten al betere resultaten. Toch bewegen de beelden soms nog schokkerig en is er te veel ruis op de achtergrond. Bij expansion verdwijnt de herkenbaarheid van de energiestralen te veel.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion">Ik kan de echte energiestralen van de plasmabol gebruiken als basis voor abstracte visuals. Vooral glow, trails, particles en distortion wil ik verder onderzoeken. Voor ik hiermee verderga, wil ik eerst proberen om de achtergrond en andere ongewenste delen van het camerabeeld te verwijderen. Ook de vloeiendheid van de beelden moet nog verbeteren.</textarea></div>
+    </div>
+    <div class="actions">
+      <button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button>
+      <!-- Verbind opslaan en export met een unieke localStorage-sleutel per test.
+           Gebruik de bestaande opslag als basis en behoud eerdere resultaten. -->
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+    <div class="evidence"></div>
+  </section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>Alleen lichtpixels binnen de selectie worden gebruikt. Pas de drempel aan om de achtergrond te onderdrukken. De projectie-uitvoer is 1920 × 1080; de beeldextractie en tijdelijke effectbuffers zijn kleiner voor vloeiende verwerking. Glow versterkt de huidige stralen, Trails onthoudt eerdere beelden, Particles komen uit veranderende lichtpixels, Distortion vervormt op basis van beeldverandering en Expansion laat eerdere energie naar buiten stromen.</p>
+    <p>Canvas en WebGL werken lokaal zonder extra libraries. Er is geen audio- of aanraakdetectie gekoppeld. De screenshot bevat het originele en getransformeerde beeld naast elkaar.</p>
+  </details>
+  <footer class="footer">Energy Never Dies · Technical tests</footer>
+</main>
+<script type="module" src="plasma.js"></script>
+</body>
+</html>

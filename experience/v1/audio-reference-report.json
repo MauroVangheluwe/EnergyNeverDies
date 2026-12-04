@@ -1,0 +1,49 @@
+{
+  "source": "originele Test 08-JSON, ongewijzigd",
+  "interval": [
+    480,
+    528
+  ],
+  "points": 960,
+  "peaks": 50,
+  "onsets": 18,
+  "settings": {
+    "sensitivity": 2.6,
+    "smoothing": 0.98,
+    "peakThreshold": 0.168,
+    "onsetThreshold": 0.09,
+    "fftSize": 2048,
+    "hopSeconds": 0.05
+  },
+  "values": {
+    "amplitude": {
+      "mean": 0.21569899118778738,
+      "max": 0.3280357859031713
+    },
+    "bass": {
+      "mean": 0.18600735851752234,
+      "max": 0.2791746403392068
+    },
+    "mid": {
+      "mean": 0.09316380634382204,
+      "max": 0.19859390532598933
+    },
+    "treble": {
+      "mean": 0.0013405239308800646,
+      "max": 0.002708119744319396
+    },
+    "spectralFlux": {
+      "mean": 0.05074717185506545,
+      "max": 0.06678852470865766
+    },
+    "peak": {
+      "mean": 0.035902371953707185,
+      "max": 0.44207739382982253
+    },
+    "onset": {
+      "mean": 0.006005683275643173,
+      "max": 0.20864714538969703
+    }
+  },
+  "note": "Digitale analysewaarden, geen gevalideerde beats of nieuwe fysieke test."
+}

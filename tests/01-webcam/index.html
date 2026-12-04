@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 — Webcam &amp; positionering</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css">
+</head>
+<body class="test-page" data-test-id="01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 01</span> · Plasmabol / interactie</p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Webcam &amp; positionering</h1>
+    <p class="intro">Kunnen we de energiestralen van de plasmabol duidelijk filmen?</p>
+  </div>
+  <section class="experiment" aria-label="Webcam-experiment">
+    <div class="toolbar">
+      <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+      <button id="capture" class="subtle" disabled>Screenshot ↓</button><span class="status" id="camera-status" role="status">Camera uit</span>
+    </div>
+    <div class="single-preview"><div class="preview"><span class="placeholder" id="placeholder">Start de camera om te beginnen.</span><video id="video" autoplay playsinline muted hidden></video></div></div>
+    <p id="message" role="status"></p>
+  </section>
+  <section class="test-results" aria-labelledby="results-title"><h2 id="results-title">Resultaten</h2><div class="notes"><div><label for="observations">Observaties</label><textarea id="observations" placeholder="Wat zien we tijdens de test?">Bij aanraking ontstaat een dominante, bijna witte energiestraal richting de vinger.</textarea></div><div><label for="conclusion">Conclusie</label><textarea id="conclusion" placeholder="Welke opstelling werkt het best?">De webcam registreert de visuele verandering voldoende duidelijk om verdere interactiedetectie te onderzoeken.</textarea></div></div><div class="actions"><button id="save" class="primary">Bewaar resultaten →</button><button id="export" class="subtle">Download notities ↓</button></div><p id="saved" class="mono small muted" role="status"></p><div class="evidence"><h3>Visuele vergelijking</h3><div class="notes"><figure><a href="test-01-1796246949350.png" target="_blank" rel="noopener" aria-label="Bekijk screenshot zonder aanraking op volledige grootte"><img src="test-01-1796246949350.png" alt="Plasmabol zonder aanraking, met verspreide blauwe en paarse energiestralen" width="1920" height="1080"></a><figcaption class="mono small">Screenshot 1 — Zonder aanraking</figcaption></figure><figure><a href="test-01-1796246954545.png" target="_blank" rel="noopener" aria-label="Bekijk screenshot met aanraking op volledige grootte"><img src="test-01-1796246954545.png" alt="Plasmabol met aanraking: een dominante, bijna witte energiestraal loopt richting de vinger" width="1920" height="1080"></a><figcaption class="mono small">Screenshot 2 — Met aanraking</figcaption></figure></div></div></section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>Vergelijk camerahoeken, afstanden en omgevingslicht zonder en met aanraking. Volg de gebruiksinstructies van de plasmabol.</p>
+    <p>Materiaal: plasmabol, Dell WB7022, MacBook, statief of Magic Arm. Deze test bevat geen automatische aanraakdetectie.</p>
+    <p id="resolution" class="mono small muted"></p>
+  </details>
+  <footer class="footer">Test 01 · Webcam &amp; positionering</footer>
+</main>
+<script type="module" src="webcam.js"></script>
+</body>
+</html>

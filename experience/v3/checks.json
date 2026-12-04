@@ -1,0 +1,20 @@
+{
+  "kind": "software-only",
+  "source": "isolated browser fixture; no real user configuration or webcam",
+  "parity": {
+    "different": 0,
+    "maxDelta": 0,
+    "nonzero": 1131595,
+    "errors": [
+      0,
+      0
+    ]
+  },
+  "missingSourceBlocked": true,
+  "panels": 6,
+  "presetSaveRestore": true,
+  "presentation": true,
+  "audioLoaded": true,
+  "playbackStarted": true,
+  "consoleErrors": []
+}

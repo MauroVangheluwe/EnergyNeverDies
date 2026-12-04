@@ -1,0 +1,102 @@
+{
+  "kind": "Technische implementatiecontrole; geen fysieke test of artistieke beoordeling",
+  "environment": "Aparte headless Chrome-sessie met SwiftShader",
+  "simultaneousLayers": 3,
+  "blendChecks": [
+    {
+      "mode": "Normal",
+      "pixel": [
+        128,
+        51,
+        76,
+        255
+      ]
+    },
+    {
+      "mode": "Additive",
+      "pixel": [
+        153,
+        90,
+        128,
+        255
+      ]
+    },
+    {
+      "mode": "Screen",
+      "pixel": [
+        133,
+        86,
+        117,
+        255
+      ]
+    },
+    {
+      "mode": "Lighten",
+      "pixel": [
+        128,
+        77,
+        102,
+        255
+      ]
+    }
+  ],
+  "hiddenAndSolo": true,
+  "compositionSaveLoadReload": true,
+  "scenarios": [
+    {
+      "id": "two",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "three",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "four",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "blends",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "colors",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "audio",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "interaction",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    },
+    {
+      "id": "evolve",
+      "status": "completed",
+      "errors": [],
+      "rating": "Niet getest"
+    }
+  ],
+  "exportStorageRecords": 24,
+  "previousPhysicalRecordsPreserved": 7,
+  "dashboardGrouping": "Node DOM-controle geslaagd",
+  "limitations": [
+    "Fullscreen en de volledige muis-/toetsenbordflow moeten in de gewone browser nagekeken worden; headless Mac-controles liepen bij deze UI-stappen vast.",
+    "Geen FPS-uitspraak over fysieke GPU, geen langdurige multilayer- of projectorvalidatie."
+  ]
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Kopieer deze basis alleen bij een expliciet gevraagde nieuwe test.
+     Vervang testnummer, titel en vraag; verbind de experimentbediening met testspecifieke JS.
+     Behoud lege resultaatvelden en de standaardstatus 'Nog te testen'. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>08 — Audio Analysis</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="audio.css">
+</head>
+<body class="test-page" data-test-id="08" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 08</span></p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Audio Analysis</h1>
+    <p class="intro">Hoe kan ik de soundscape Breath digitaal analyseren en omzetten naar bruikbare waarden voor mijn visuals?</p>
+  </div>
+  <section class="experiment" aria-label="Audioanalyse">
+    <div class="toolbar">
+      <label class="audio-file">Audiobestand <input id="audio-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav"></label>
+      <label class="inline-label" for="mode">Modus <select id="mode"><option value="realtime">Realtime</option><option value="pre">Pre-analysis</option></select></label>
+      <label class="inline-label" for="audio-preset">Preset <select id="audio-preset"><option value="default">Standaard</option><option value="breath">Breath</option><option value="manual" disabled>Handmatig</option></select></label>
+      <button id="reset">Reset instellingen</button>
+    </div>
+    <p id="message" role="status">Selecteer een lokaal MP3- of WAV-bestand.</p>
+    <div class="waveform-wrap"><canvas id="waveform" width="1200" height="100" aria-label="Waveform van het volledige audiobestand; klik om te navigeren"></canvas><span id="playhead" aria-hidden="true"></span></div>
+    <input id="timeline" type="range" min="0" max="0" step="0.01" value="0" aria-label="Afspeelpositie in de volledige soundscape" disabled>
+    <div class="actions playback">
+      <button id="play" class="primary" disabled>Play</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button>
+      <output id="play-time" class="mono small">00:00 / 00:00</output>
+      <label><input id="loop" type="checkbox"> Loop</label>
+      <label class="volume-label" for="volume">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+    </div>
+    <div id="pre-controls" class="actions" hidden><button id="pre-analyze" disabled>Volledig analyseren</button><button id="cancel-analysis" hidden>Annuleren</button><span id="analysis-progress" class="hint" role="status"></span><button id="export-analysis" class="subtle" disabled>Download analyse (JSON) ↓</button></div>
+    <canvas id="spectrum" width="1200" height="120" aria-label="Live frequentiespectrum van lage naar hoge frequenties"></canvas>
+    <div id="meters" class="audio-meters" aria-label="Genormaliseerde analysewaarden van 0 tot 1"></div>
+    <div class="analysis-controls">
+      <label for="sensitivity">Gevoeligheid <output id="sensitivity-value">1.00</output><input id="sensitivity" type="range" min="0.25" max="3" step="0.05" value="1"></label>
+      <label for="smoothing">Smoothing <output id="smoothing-value">0.70</output><input id="smoothing" type="range" min="0" max="0.98" step="0.01" value="0.7"></label>
+      <label for="peak-threshold">Peak-drempel <output id="peak-threshold-value">0.20</output><input id="peak-threshold" type="range" min="0.001" max="1" step="0.001" value="0.2"></label>
+      <label for="onset-threshold">Onset-drempel <output id="onset-threshold-value">0.06</output><input id="onset-threshold" type="range" min="0.001" max="1" step="0.001" value="0.06"></label>
+    </div>
+  </section>
+  <details class="test-disclosure"><summary>Instellingen</summary><div class="settings-content"><label for="fft-size">FFT-resolutie</label><select id="fft-size"><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select></div></details>
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <details class="test-disclosure"><summary>Testproces</summary>
+      <p>Ik heb de volledige soundscape Breath ingeladen en verschillende eigenschappen van het geluid onderzocht. Ik heb geëxperimenteerd met het afspeelvolume, smoothing, gevoeligheid en de drempelwaarden voor peak- en onsetdetectie.</p>
+      <p>Daarna heb ik de volledige soundscape vooraf laten analyseren en de resultaten geëxporteerd naar JSON.</p>
+    </details>
+    <p class="mono small">11 min 12 sec · 13.441 meetpunten · interval 50 ms · 379 peaks · 128 onsets</p>
+    <div class="audio-report-tables">
+      <table><caption>Analysewaarden (0–1)</caption><thead><tr><th scope="col">Waarde</th><th scope="col">Gemiddeld</th><th scope="col">Maximum</th></tr></thead><tbody>
+        <tr><th scope="row">Amplitude</th><td>0,197</td><td>0,351</td></tr>
+        <tr><th scope="row">Bass</th><td>0,158</td><td>0,315</td></tr>
+        <tr><th scope="row">Mid</th><td>0,103</td><td>0,246</td></tr>
+        <tr><th scope="row">Treble</th><td>0,0012</td><td>0,0035</td></tr>
+        <tr><th scope="row">Spectral flux</th><td>0,042</td><td>0,082</td></tr>
+        <tr><th scope="row">Peak</th><td>0,028</td><td>0,483</td></tr>
+        <tr><th scope="row">Onset</th><td>0,004</td><td>0,209</td></tr>
+      </tbody></table>
+      <div><table><caption>Drempelvergelijking · dezelfde dataset</caption><thead><tr><th scope="col">Signaal</th><th scope="col">Drempel → aantal</th><th scope="col">Afname</th></tr></thead><tbody>
+        <tr><th scope="row">Onset</th><td>0,029 → 552<br>0,090 → 128</td><td>76,8%</td></tr>
+        <tr><th scope="row">Peak</th><td>0,104 → 1.041<br>0,168 → 392</td><td>62,3%</td></tr>
+      </tbody></table><p class="small muted">Dit zijn berekende drempeloverschrijdingen op dezelfde geëxporteerde dataset, geen afzonderlijke praktijktests. Door de ingebouwde cooldown kan het aantal werkelijke detecties lager liggen.</p></div>
+    </div>
+    <figure class="audio-report-chart"><img src="report/breath-per-minute.svg" alt="Gemiddelde amplitude en aantallen gedetecteerde peaks en onsets per minuut, rechtstreeks berekend uit de JSON. De laatste 12 seconden zijn apart gemarkeerd."><figcaption class="small muted">Rechtstreeks berekend uit het aangeleverde JSON-bestand. De laatste onvolledige minuut (11:00–11:12) bevat 12 seconden: gemiddelde amplitude 0,143, 0 peaks en 0 onsets. De aantallen zijn niet omgerekend naar een volledige minuut.</figcaption></figure>
+
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations">Het aanpassen van het afspeelvolume heeft nauwelijks een merkbare invloed op de analysewaarden. Bij een lage smoothing veranderen sommige waarden erg snel. Bij een hogere smoothing zijn de veranderingen gemakkelijker te volgen.
+
+De peak- en onsetdetectie reageerden in het begin te vaak. Door de drempelwaarden te verhogen, werden minder impulsen gedetecteerd. Onset reageert niet uitsluitend op beats, maar ook op andere veranderingen in het geluid.
+
+Tijdens de analyse ontdekte ik ook dat een gedeelte met een lagere algemene geluidsintensiteit toch veel ritmische en andere geluidsimpulsen kan bevatten.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion">Ik kan de volledige soundscape digitaal analyseren en verschillende eigenschappen van het geluid gebruiken om visuals aan te sturen.
+
+Enkel de algemene geluidsintensiteit gebruiken zou te beperkt zijn. De combinatie van amplitude, frequenties, peaks, onsets en spectral flux biedt meer mogelijkheden om verschillende vormen van energie zichtbaar te maken.
+
+De voorafgaande analyse is interessant omdat ik hiermee de volledige ervaring voorspelbaar kan opbouwen. De precieze instellingen wil ik verder afstellen wanneer ik de audiowaarden aan de visuals koppel.
+
+De nauwkeurigheid van de beatdetectie is niet afzonderlijk gevalideerd. Ook de overeenkomst tussen realtime en pre-analysis moet nog verder gecontroleerd worden.</textarea></div>
+    </div>
+    <div class="actions">
+      <button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button>
+      <!-- Verbind opslaan en export met een unieke localStorage-sleutel per test.
+           Gebruik de bestaande opslag als basis en behoud eerdere resultaten. -->
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+    <div class="actions"><a class="small muted" href="evidence/test-08-audio-analyse.json" download>Meetgegevens (JSON) ↓</a></div>
+    <div class="notes audio-supplied-evidence" aria-label="Aangeleverde screenshots">
+      <figure><a href="evidence/chart-bar.png" target="_blank" rel="noopener"><img src="evidence/chart-bar.png" alt="Aangeleverde grafiek van peaks en onsets per volledige minuut"></a><figcaption class="small muted">Peaks en onsets per volledige minuut. De laatste 12 seconden staan apart in de berekende grafiek hierboven.</figcaption></figure>
+      <figure><a href="evidence/chart-line.png" target="_blank" rel="noopener"><img src="evidence/chart-line.png" alt="Aangeleverde grafiek van de gemiddelde amplitude per volledige minuut"></a><figcaption class="small muted">Gemiddelde amplitude per volledige minuut.</figcaption></figure>
+    </div>
+    <div class="evidence"></div>
+  </section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>Alle meters liggen tussen 0 en 1. Bass: 20–250 Hz, mid: 250–4000 Hz, treble: 4000–20000 Hz (begrensd door de samplefrequentie). Peak markeert een plotselinge amplitudestijging; onset markeert nieuwe frequentie-energie. Spectral flux meet positieve veranderingen in het spectrum. Dit zijn analyse-algoritmes, geen gegarandeerde muzikale beatdetectie.</p>
+    <p>Het afspeelvolume staat los van de analyse. Realtime analyseert het hoorbare tijdvenster; Pre-analysis rekent het volledige bestand in vaste stappen van 50 ms door. Na een wijziging van analyse-instellingen moet de voorafgaande analyse opnieuw worden berekend. Alles blijft lokaal. Zie AUDIO-ANALYSIS.md voor hergebruik.</p>
+  </details>
+  <footer class="footer">Energy Never Dies · Technical tests</footer>
+</main>
+<script type="module" src="audio.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.test-page .plasma-previews{max-width:100%;gap:16px}
+.preview canvas{position:absolute;display:block;width:100%;height:100%;object-fit:contain;background:#000}
+#live{touch-action:none;cursor:crosshair}
+#output:fullscreen{width:100vw;height:100vh;object-fit:contain;background:#000}
+.visual-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:12px;align-items:start}
+.visual-controls input[type=range]{display:block;width:100%;accent-color:var(--accent);margin-top:8px}
+.visual-controls select{width:100%;margin-top:6px;max-width:100%}
+.visual-controls input[type=color]{height:28px;width:48px;border:1px solid var(--ink);padding:2px;margin-top:6px}
+.effect-select{display:flex;align-items:center;gap:8px;margin:0}
+.hint{font-size:12px;color:var(--muted);margin:10px 0}
+@media(max-width:640px){.visual-controls{grid-template-columns:1fr 1fr}.test-page .plasma-previews{grid-template-columns:1fr}}
+
+.effects-comparison{overflow-x:auto;margin:12px 0 16px}
+.effects-comparison table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+.effects-comparison caption{font:12px var(--mono);color:var(--muted);text-align:left;padding-bottom:8px}
+.effects-comparison th,.effects-comparison td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.effects-comparison th{font:500 12px var(--mono)}
+.effects-comparison thead th{border-bottom-color:var(--ink)}

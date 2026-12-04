@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Kopieer deze basis alleen bij een expliciet gevraagde nieuwe test.
+     Vervang testnummer, titel en vraag; verbind de experimentbediening met testspecifieke JS.
+     Behoud lege resultaatvelden en de standaardstatus 'Nog te testen'. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07 — Background Removal</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="background.css">
+</head>
+<body class="test-page" data-test-id="07" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 07</span></p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Background Removal</h1>
+    <p class="intro">Hoe kan ik enkel de energiestralen van de plasmabol zichtbaar houden en de rest van het camerabeeld verwijderen?</p>
+  </div>
+  <section class="experiment" aria-label="Interactief experiment">
+    <div class="toolbar">
+      <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+      <span id="camera-status" class="status" role="status">Camera uit</span>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="experiment-previews background-previews">
+      <section><h3>Origineel</h3><div class="preview" id="live-preview"><span class="placeholder" id="placeholder">Start de camera om te beginnen.</span><canvas id="live" hidden aria-label="Camerabeeld met selectiecirkel en onafhankelijk verstelbare uitsluitingscirkel"></canvas></div></section>
+      <section><h3 id="filtered-title">Gefilterd</h3><div class="preview"><canvas id="output" width="1920" height="1080" aria-label="Gefilterd camerabeeld op zwarte achtergrond"></canvas></div></section>
+    </div>
+    <video id="video" autoplay playsinline muted hidden></video>
+    <div class="actions filter-actions">
+      <label for="method">Filter <select id="method"><option value="masking">Masking</option><option value="brightness">Brightness</option><option value="color">Color</option><option value="background">Background subtraction</option><option value="combined">Combined</option></select></label>
+      <button id="reference-capture" disabled hidden>Referentie vastleggen</button>
+      <button id="fullscreen" disabled>Fullscreen ↗</button><button id="reset">Reset</button><button id="capture" class="subtle" disabled>Screenshot beide ↓</button>
+      <output id="fps" class="fps" aria-label="Werkelijke verwerkings-FPS">FPS —</output>
+    </div>
+    <p id="reference-status" class="hint" role="status" hidden></p>
+    <div class="filter-controls">
+      <label for="threshold">Helderheidsdrempel <output id="threshold-value">110</output><input id="threshold" type="range" min="0" max="255" value="110"></label>
+      <label for="strength">Filtersterkte <output id="strength-value">100%</output><input id="strength" type="range" min="0" max="1" step="0.01" value="1"></label>
+      <div class="toggles"><label><input id="remove-core" type="checkbox" checked> Centrale kern verwijderen</label><label><input id="soft-edge" type="checkbox" checked> Zachte maskerrand</label><label><input id="compare-original" type="checkbox"> Toon origineel rechts</label></div>
+    </div>
+    <p class="hint">Sleep elke cirkel apart. Oranje handvat: selectie; wit handvat: uitgesloten kern.</p>
+  </section>
+  <details class="test-disclosure"><summary>Instellingen</summary>
+    <div class="secondary-controls">
+      <fieldset id="combined-options" disabled><legend>Filters in Combined</legend><label><input id="combine-mask" type="checkbox" checked> Masking</label><label><input id="combine-brightness" type="checkbox" checked> Brightness</label><label><input id="combine-color" type="checkbox" checked> Color</label><label><input id="combine-background" type="checkbox"> Background subtraction</label></fieldset>
+      <label for="color-tolerance">Kleurtolerantie<input id="color-tolerance" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+      <label for="difference">Verschil met referentie <output id="difference-value">25</output><input id="difference" type="range" min="0" max="150" value="25"></label>
+    </div>
+  </details>
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <details class="test-disclosure test-process"><summary>Testproces</summary>
+      <p>Ik heb vijf verschillende filtermethodes getest om de energiestralen van de plasmabol te isoleren. Bij iedere methode heb ik verschillende filtersterktes uitgeprobeerd en screenshots gemaakt om de resultaten te vergelijken.</p>
+      <p>Ook heb ik de centrale uitsluitingscirkel gebruikt om de felle lichtbron in het midden van de plasmabol te verwijderen.</p>
+    </details>
+    <div class="filter-comparison"><table><caption>Vergelijking van de vijf filtermethodes</caption><thead><tr><th scope="col">Filter</th><th scope="col">Mijn bevindingen</th></tr></thead><tbody><tr><th scope="row">Masking</th><td>Verwijdert de omgeving volledig bij 100% filtersterkte en behoudt de natuurlijke uitstraling van de energiestralen.</td></tr><tr><th scope="row">Brightness</th><td>Maakt de individuele energiestralen duidelijker zichtbaar, maar verwijdert ook subtiele lichtdetails en creëert harde randen.</td></tr><tr><th scope="row">Color</th><td>Behoudt grotendeels de oorspronkelijke kleuren, maar zorgt soms voor ongewenste kleurvervormingen.</td></tr><tr><th scope="row">Background</th><td>Geeft een resultaat dat vergelijkbaar is met masking. Er was bij de aangeleverde screenshots geen referentiebeeld actief, waardoor background subtraction nog niet volledig beoordeeld kan worden.</td></tr><tr><th scope="row">Combined</th><td>Isoleert de energiestralen sterk, maar verliest een deel van de natuurlijke gloed.</td></tr></tbody></table></div>
+    <p class="result-note">Bij een filtersterkte van 100% verdwijnt de omgeving volledig in de geteste beelden. Bij lagere filtersterktes blijft de omgeving gedeeltelijk zichtbaar.</p>
+
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations">Door verschillende filters en filtersterktes te testen, heb ik ontdekt dat ik de plasmabol gemakkelijk kan isoleren van de omgeving. Sommige filters verwijderen echter te veel detail, waardoor de energiestralen hun natuurlijke uitstraling verliezen.
+
+Ook kan ik de centrale lichtbron verwijderen, maar hierdoor ontstaat een zichtbaar zwart gat in het beeld.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion">Het is technisch mogelijk om de plasmabol te isoleren van de omgeving en de energiestralen afzonderlijk zichtbaar te maken. Vooral masking en brightness lijken interessant om verder te gebruiken.
+
+Ik wil later onderzoeken hoe ik beide technieken kan combineren, waarbij de omgeving volledig verdwijnt maar de natuurlijke gloed van de energiestralen behouden blijft. Dit gefilterde beeld kan vervolgens als basis dienen voor de visuele effecten uit Test 06.
+
+De resultaten zijn gebaseerd op screenshots. De vloeiendheid, FPS, verwijdering van handen tijdens aanraking en werking onder andere lichtomstandigheden zijn nog niet voldoende onderzocht.</textarea></div>
+    </div>
+    <div class="actions">
+      <button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button>
+      <!-- Verbind opslaan en export met een unieke localStorage-sleutel per test.
+           Gebruik de bestaande opslag als basis en behoud eerdere resultaten. -->
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+    <div class="evidence"></div>
+  </section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>De filters behouden de camerakleuren en maken ongewenste pixels donkerder op zwart. Filtersterkte 0 toont het origineel; 100% past het filter volledig toe. Bij losse filters geldt de selectiecirkel steeds. In Combined kun je ook Masking uitschakelen. De kernuitsluiting blijft afzonderlijk schakelbaar.</p>
+    <p>Color selecteert blauwe, paarse en heldere witachtige pixels. Background subtraction vergelijkt met een vast referentiebeeld van dezelfde camera. Bewegende handen en veranderende reflecties verdwijnen hiermee niet noodzakelijk. Leg bij een andere opstelling of ander licht opnieuw een referentie vast.</p>
+    <p>Canvas verwerkt nieuwe videoframes op maximaal 960 pixels breed, gericht op maximaal 30 analyses per seconde. De FPS-indicatie meet de werkelijk verwerkte frames. De fullscreenuitvoer is 1920 × 1080; kleinere camerabeelden worden opgeschaald met behoud van beeldverhouding. Geen effecten of nieuwe libraries.</p>
+  </details>
+  <footer class="footer">Energy Never Dies · Technical tests</footer>
+</main>
+<script type="module" src="background.js"></script>
+</body>
+</html>

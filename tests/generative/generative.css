@@ -1,0 +1,13 @@
+.inline-label{display:flex;align-items:center;gap:7px;margin:0;font:12px var(--mono)}
+.inline-label[hidden]{display:none}
+.generative-stage{position:relative;background:#000;aspect-ratio:16/9;width:min(100%,calc(46vh * 16 / 9));margin:8px auto;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#output{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}
+.generative-stage:fullscreen{max-height:none;width:100vw;height:100vh;aspect-ratio:auto;margin:0;background:#000}
+.generative-stage:fullscreen #source-points{display:none}
+#source-points{position:absolute;inset:0;pointer-events:none}.source-dot{position:absolute;transform:translate(-50%,-50%);border:1px solid white;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;color:white;background:#0008;font:11px var(--mono)}
+.visual-controls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}.visual-controls label{font:11px var(--mono);margin:0}.visual-controls output{float:right;color:var(--muted)}.visual-controls input{width:100%;display:block;accent-color:var(--accent);margin-top:5px}
+#color{width:32px;height:28px;padding:1px}.audio-toolbar label{font:11px var(--mono);margin:0}.audio-toolbar input[type=file]{max-width:180px;font:11px var(--mono)}#volume{width:80px}.seek{width:100%;accent-color:var(--accent)}
+#fps{margin-left:auto}.mapping{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:12px;align-items:center;padding:5px 0;max-width:740px}.mapping input,.mapping select{width:100%;min-width:0}.mapping span{font:12px var(--mono)}
+.scene-row,.scene-head{display:grid;grid-template-columns:1.2fr .65fr .65fr .75fr 1fr 1.2fr 28px;gap:8px;align-items:center;margin:6px 0}.scene-row input,.scene-row select{width:100%;min-width:0;padding:7px;font:11px var(--mono)}.scene-head{color:var(--muted);font-size:10px}
+#message:empty{display:none}
+@media(max-width:800px){.visual-controls{grid-template-columns:repeat(4,1fr)}.generative-stage{width:100%}.scene-row,.scene-head{grid-template-columns:1fr 1fr 1fr}.scene-head{display:none}.mapping{gap:6px}.audio-toolbar input[type=file]{max-width:150px}}

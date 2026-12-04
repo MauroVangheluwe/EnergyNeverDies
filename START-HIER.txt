@@ -1,0 +1,29 @@
+VOLLEDIGE LOKALE KOPIE — 11 ontbrekende bestanden exact hersteld; zie LOCAL-RECOVERY.json.
+
+ENERGY NEVER DIES — TESTMOMENT 4 DECEMBER 2026
+
+1. Pak de volledige zip uit en behoud de mapstructuur.
+2. Open Broncode_Technical_Tests in VS Code en start index.html met Live Server.
+   Als Python 3 beschikbaar is kan ook: python3 -m http.server 5500
+   Open daarna http://127.0.0.1:5500/ in Chrome.
+   Open de site niet via een gewone dubbelklik (file://).
+3. Het dashboard bevat Research Summary, 17 technische tests, V1/V2/V3 en
+   de nog uit te voeren fysieke voorbereidingen.
+4. Op een andere computer: open V3 en importeer via Presetmenu → Importeren
+   het bestand submission-backup/energy-never-dies-v3.json.
+   Dit is de actuele persoonlijke Thermal Energy-compositie met drie lagen.
+5. Play start Breath. Present toont alleen het beeld; Escape keert terug.
+   Manual en spatie/triggerknop laten interactie zonder webcam toe.
+6. Camerakalibratie is afhankelijk van camera, opstelling en licht.
+   Controleer dit opnieuw bij gebruik op een andere locatie of computer.
+
+De browseropslag zelf (localStorage/IndexedDB) zit niet in een projectzip.
+De meegeleverde V3-JSON bewaart de geëxporteerde experienceconfiguratie.
+Op schijf aanwezige resultaten, lokale dependencies, lettertypen, audio en
+bewijsbestanden zijn mee opgenomen. Eventuele recente uploads die uitsluitend
+in de oorspronkelijke browser staan zijn geen afzonderlijke bestanden in deze zip.
+
+Het project blijft een onderzoeks- en demonstratieprototype. Fysieke detectie,
+projectoroutputs en de uiteindelijke installatie zijn niet volledig gevalideerd.
+AI ondersteunde bij technische implementatie en structurering; persoonlijke
+observaties, beoordelingen en artistieke keuzes zijn van Mauro Vangheluwe.

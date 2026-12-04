@@ -1,0 +1,9 @@
+.concentration-metric{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:8px 0}
+.concentration-metric strong{font:900 32px/1.1 var(--display);color:var(--accent)}
+#graph{max-height:180px}
+#center-size{max-width:400px}
+
+.validation-note{font:11px var(--mono);color:var(--muted);margin:0 0 6px}
+.measurement-summary{font-size:12px;margin:0 0 8px}
+.open-question{margin-top:14px;font-size:13px}
+.open-question p{margin:6px 0}

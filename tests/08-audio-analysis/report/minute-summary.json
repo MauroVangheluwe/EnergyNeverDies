@@ -1,0 +1,127 @@
+{
+  "source": "../evidence/test-08-audio-analyse.json",
+  "intervals": "[start, end); het eindtijdstip van het bestand telt mee in het laatste interval",
+  "duration": 672,
+  "minutes": [
+    {
+      "start": 0,
+      "end": 60,
+      "samples": 1200,
+      "peaks": 7,
+      "onsets": 7,
+      "amplitude": 0.18193236276869137,
+      "partial": false,
+      "label": "0:00–1:00"
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "samples": 1200,
+      "peaks": 12,
+      "onsets": 3,
+      "amplitude": 0.22557399162133876,
+      "partial": false,
+      "label": "1:00–2:00"
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "samples": 1200,
+      "peaks": 7,
+      "onsets": 2,
+      "amplitude": 0.16538944993281662,
+      "partial": false,
+      "label": "2:00–3:00"
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "samples": 1200,
+      "peaks": 9,
+      "onsets": 6,
+      "amplitude": 0.17675861109881805,
+      "partial": false,
+      "label": "3:00–4:00"
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "samples": 1200,
+      "peaks": 22,
+      "onsets": 0,
+      "amplitude": 0.15845209288704307,
+      "partial": false,
+      "label": "4:00–5:00"
+    },
+    {
+      "start": 300,
+      "end": 360,
+      "samples": 1200,
+      "peaks": 33,
+      "onsets": 0,
+      "amplitude": 0.17358521204438057,
+      "partial": false,
+      "label": "5:00–6:00"
+    },
+    {
+      "start": 360,
+      "end": 420,
+      "samples": 1200,
+      "peaks": 61,
+      "onsets": 43,
+      "amplitude": 0.14816717052721332,
+      "partial": false,
+      "label": "6:00–7:00"
+    },
+    {
+      "start": 420,
+      "end": 480,
+      "samples": 1200,
+      "peaks": 69,
+      "onsets": 38,
+      "amplitude": 0.19076061436503006,
+      "partial": false,
+      "label": "7:00–8:00"
+    },
+    {
+      "start": 480,
+      "end": 540,
+      "samples": 1200,
+      "peaks": 60,
+      "onsets": 18,
+      "amplitude": 0.2284224982659082,
+      "partial": false,
+      "label": "8:00–9:00"
+    },
+    {
+      "start": 540,
+      "end": 600,
+      "samples": 1200,
+      "peaks": 54,
+      "onsets": 4,
+      "amplitude": 0.2730755999674751,
+      "partial": false,
+      "label": "9:00–10:00"
+    },
+    {
+      "start": 600,
+      "end": 660,
+      "samples": 1200,
+      "peaks": 45,
+      "onsets": 7,
+      "amplitude": 0.25478116620892516,
+      "partial": false,
+      "label": "10:00–11:00"
+    },
+    {
+      "start": 660,
+      "end": 672,
+      "samples": 241,
+      "peaks": 0,
+      "onsets": 0,
+      "amplitude": 0.1431850545805357,
+      "partial": true,
+      "label": "11:00–11:12"
+    }
+  ]
+}

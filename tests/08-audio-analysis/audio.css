@@ -1,0 +1,30 @@
+.audio-file,.inline-label{display:flex;align-items:center;gap:8px;margin:0;font:12px var(--mono)}
+.audio-file input{max-width:230px;font:12px var(--mono)}
+.waveform-wrap{position:relative;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+#waveform{display:block;width:100%;height:100px;cursor:crosshair}
+#playhead{position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--accent);pointer-events:none}
+#timeline{display:block;width:100%;margin:5px 0;accent-color:var(--accent)}
+.playback label{margin:0;font:12px var(--mono)}
+.volume-label{display:flex;gap:8px;align-items:center;margin-left:auto!important}
+#volume{width:100px;accent-color:var(--accent)}
+#spectrum{display:block;width:100%;height:120px;border-bottom:1px solid var(--line);margin:10px 0}
+.audio-meters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:12px 0}
+.audio-meter{padding:8px 0;border-top:1px solid var(--line)}
+.audio-meter .meter-name{display:block;font:11px var(--mono);min-height:28px}
+.audio-meter output{font:600 19px var(--mono);display:block}
+.audio-meter progress{display:block;width:100%;height:6px;margin-top:8px;accent-color:var(--accent)}
+.audio-meter.flash{border-top-color:var(--accent);background:rgba(255,74,28,.10)}
+.audio-meter.flash output{color:var(--accent)}
+.analysis-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px}
+.analysis-controls input{display:block;width:100%;accent-color:var(--accent);margin-top:7px}
+.hint{font:12px var(--mono);color:var(--muted)}
+#pre-controls[hidden]{display:none}
+@media(max-width:700px){.audio-meters{grid-template-columns:repeat(4,minmax(0,1fr))}.analysis-controls{grid-template-columns:1fr 1fr}.volume-label{margin-left:0!important}}
+
+.audio-report-tables{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:12px 0}
+.audio-report-tables table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+.audio-report-tables caption{text-align:left;font-weight:600;margin-bottom:8px}
+.audio-report-tables th,.audio-report-tables td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.audio-report-chart{margin:16px 0}.audio-report-chart img{display:block;width:100%;height:auto}.audio-report-chart figcaption{margin-top:8px}
+.audio-supplied-evidence figure{margin:8px 0}.audio-supplied-evidence img{display:block;width:100%;height:auto}.audio-supplied-evidence figcaption{margin-top:8px}
+@media(max-width:700px){.audio-report-tables{grid-template-columns:1fr}}

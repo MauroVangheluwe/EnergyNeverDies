@@ -1,0 +1,86 @@
+{
+  "restoredAt": "2026-12-04T09:31:57.471945+00:00",
+  "method": "Originele ontwikkelgeschiedenis, lokale originele bewijsbestanden, oorspronkelijke font-URLs; alle bestanden getoetst aan eerder opgeslagen SHA-256-hashes.",
+  "files": [
+    {
+      "file": "assets/fonts/font-1.woff2",
+      "bytes": 10016,
+      "sha256": "52de70091213c9eab340e2a7ac59e7b6b2b94e089bf69ef38479b22cfde4274c",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "assets/fonts/font-2.woff2",
+      "bytes": 10056,
+      "sha256": "f17f51948d10b67d907393ccbac551912f2c2bd2c5af19be3aabe2f456f8fe54",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/04-hand-tracking/assets-manifest.json",
+      "bytes": 905,
+      "sha256": "e4ef82638a5326bcef08adc73bb3d5dd499f3da60c0b7dc38959d4bbee4a8bed",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/04-hand-tracking/hand-tracking.js",
+      "bytes": 5481,
+      "sha256": "f2ed48b82185d6ee11d35694aeb9c5bdb11c5e26d041a366588790ae998f03c3",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/05-interaction-trigger/evidence/test-05-instellingen-1796254576845.json",
+      "bytes": 2212,
+      "sha256": "c950ca55a2dcfce71f746bf1909c37da4f4020e326dd33ac7e6f294b03f07889",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/05-interaction-trigger/measurement-ui.js",
+      "bytes": 4338,
+      "sha256": "b46fe5e9f14e9882406bd0ccf671f6a8eed0f7df3c73c4036dabf22e387f46d1",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/06-plasma-transformation/index.html",
+      "bytes": 6649,
+      "sha256": "80c74928cf2c9de1cb7a0e88082e429513ff036ee0be10bf47f8b897c21bf02c",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/06-plasma-transformation/renderer.js",
+      "bytes": 9911,
+      "sha256": "0b4ca403c66bbf832116d5838c128118a57a53a4898b26e2ac98a6547c977614",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/07-background-removal/filters.mjs",
+      "bytes": 2653,
+      "sha256": "01b0244a1d1656433afcec25fbc355cf958882b1998db8b4e16a41af843761e4",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/08-audio-analysis/evidence/chart-bar.png",
+      "bytes": 136900,
+      "sha256": "e0297aa3bac0335250312dad9746a0211f5c3d7b7df1067b744aaaff7f6cb367",
+      "matchesHistoricalHash": true
+    },
+    {
+      "file": "tests/experience/recorder.mjs",
+      "bytes": 1134,
+      "sha256": "0142ffcf7f2c719425f437e2b4bdadd381a54c73b4ef233d25448fc01fe843a6",
+      "matchesHistoricalHash": true
+    }
+  ],
+  "documentationRecoveredFromRecordedEdits": [
+    {
+      "file": "FINAL-EXPERIENCE-STATUS.md",
+      "sha256": "4d4d6f158530be9e0602941136406b6f78bf5346749a2248ebaa7f27de360769"
+    },
+    {
+      "file": "TECHNICAL-TESTS-STATUS.md",
+      "sha256": "f94ae51d328ec273efd84987bdb838ddc59dea2b69ff29cf29a11a6d5fbc50a7"
+    },
+    {
+      "file": "V2-STATUS.md",
+      "sha256": "9006052877e61a36aa28c43578921141b988a7cca45d6acfce6354c5016c9239"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Kopieer deze basis alleen bij een expliciet gevraagde nieuwe test.
+     Vervang testnummer, titel en vraag; verbind de experimentbediening met testspecifieke JS.
+     Behoud lege resultaatvelden en de standaardstatus 'Nog te testen'. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05 — Interaction Trigger</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="trigger.css">
+</head>
+<body class="test-page" data-test-id="05" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 05</span></p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Interaction Trigger</h1>
+    <p class="intro">Kunnen we automatisch herkennen wanneer iemand de plasmabol aanraakt en loslaat?</p>
+  </div>
+  <section class="experiment" aria-label="Interactief experiment">
+    <div class="toolbar">
+      <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+      <span id="camera-status" class="status" role="status">Camera uit</span>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="trigger-layout">
+      <div>
+        <div class="preview" id="live-preview"><span class="placeholder" id="placeholder">Start de camera om te beginnen.</span><canvas id="live" hidden aria-label="Webcambeeld met selectiecirkel en dominante energiesector"></canvas></div>
+        <video id="video" autoplay playsinline muted hidden></video>
+        <p class="hint">Sleep elke cirkel apart. Oranje handvat: selectie; wit handvat: uitgesloten kern.</p>
+      </div>
+      <div class="trigger-output">
+        <div id="indicator" class="indicator" role="img" aria-label="Niet aangeraakt"></div>
+        <strong id="touch-status" role="status">Niet aangeraakt</strong>
+        <span class="mono small">Dominante sector: <output id="dominant-sector">—</output></span>
+        <span class="mono small">Aanrakingen: <output id="touch-count">0</output> <button id="reset-count" class="subtle">Reset</button></span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="calibrate" class="primary" disabled>Kalibreren</button>
+      <span id="calibration-status" class="hint" role="status">Kalibreer eerst zonder aanraking.</span>
+      <button id="capture" class="subtle" disabled>Screenshot ↓</button>
+    </div>
+    <div class="sensitivity"><label for="sensitivity">Gevoeligheid <output id="sensitivity-value">90</output></label><input id="sensitivity" disabled type="range" min="1" max="100" value="90"><span id="parameter-state" class="hint">Preset Stabiel actief · kalibratie 15 s · gevoeligheidsslider uitgeschakeld</span></div>
+  </section>
+  <details class="test-disclosure"><summary>Instellingen</summary>
+    <div class="advanced-settings">
+      <label>Detectieparameters <select id="parameter-preset"><option value="sensitivity">Gevoeligheidsslider</option><option value="original">Origineel</option><option value="experimental">Experimenteel</option><option value="stable" selected>Stabiel</option><option value="manual">Handmatig</option></select></label>
+      <label>Activatiedrempel <input id="activation-threshold" type="number" min="0" step="any" value="1.95"></label>
+      <label>Loslaatdrempel <input id="release-threshold" type="number" min="0" step="any" value="1.65"></label>
+      <label>Smoothing (ms) <input id="smoothing-ms" type="number" min="0" step="any" value="180"></label>
+      <label>Minimale loslaatduur (ms) <input id="release-ms" type="number" min="0" step="any" value="200"></label>
+      <label>Helderheidsdrempel <input id="threshold" type="number" min="0" max="255" step="1" value="220"></label>
+      <label>Uitgesloten centrum (% straal) <input id="center-size" type="number" min="5" max="60" step="any" value="20"></label>
+      <label>Minimale activatieduur (ms) <input id="activation-ms" type="number" min="0" step="any" value="300"></label>
+    </div>
+  </details>
+  <details class="test-disclosure" id="measurement-mode"><summary>Meetmodus</summary>
+    <div class="actions">
+      <button id="measurement-start">Start meting</button><button id="measurement-stop" disabled>Stop meting</button>
+      <output id="measurement-timer" class="mono small" aria-label="Meetduur">00:00</output><span id="measurement-state" class="hint" role="status">Nog geen meting</span>
+    </div>
+    <div class="measurement-statuses">
+      <div><span class="mono small">Werkelijk · handmatig</span><button id="manual-touch" aria-pressed="false" disabled>Niet aangeraakt</button></div>
+      <div><span class="mono small">Automatisch gedetecteerd</span><strong id="measured-auto-status">Niet aangeraakt</strong></div>
+    </div>
+    <p class="hint">Druk op spatie wanneer je de bol aanraakt of loslaat.</p>
+    <div class="actions"><button id="measurement-csv" class="subtle" disabled>Download CSV ↓</button><button id="measurement-settings" class="subtle">Download detectie-instellingen (JSON) ↓</button></div>
+  </details>
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <details class="test-disclosure test-process"><summary>Testproces</summary>
+      <p>Dit was tot nu toe mijn meest tijdrovende technische test. Ik heb verschillende versies en instellingen uitgeprobeerd om aanrakingen van de plasmabol zo betrouwbaar mogelijk te herkennen.</p>
+      <ul>
+        <li>Ik heb helderheidsdetectie en energieconcentratie gecombineerd en verschillende gevoeligheden getest.</li>
+        <li>Ik heb overlappende sectoren toegevoegd, omdat aanrakingen op sectorgrenzen niet goed herkend werden.</li>
+        <li>Ik heb de middelste uitsluitingscirkel verstelbaar gemaakt.</li>
+        <li>Ik heb verschillende instellingen voor aanraken en loslaten getest.</li>
+        <li>Ik heb een meetmodus toegevoegd om de automatische detectie met mijn werkelijke aanrakingen te vergelijken.</li>
+        <li>Ik heb verschillende metingen uitgevoerd en de CSV-bestanden geanalyseerd.</li>
+        <li>Ik heb drie presets gemaakt: Origineel, Experimenteel en Stabiel. Voor Stabiel heb ik de kalibratie van 5 naar 15 seconden verlengd.</li>
+      </ul>
+      <p>Sommige aanpassingen maakten de detectie weer slechter. Daarom ben ik enkele keren teruggekeerd naar een vorige versie en heb ik de instellingen stap voor stap aangepast.</p>
+    </details>
+    <div class="preset-comparison">
+      <table>
+        <caption>Vergelijking van mijn metingen</caption>
+        <thead><tr><th scope="col">Preset / meting</th><th scope="col">Nauwkeurigheid</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Origineel · meting 1</th><td>68,7%</td></tr>
+          <tr><th scope="row">Experimenteel</th><td>75,0%</td></tr>
+          <tr><th scope="row">Origineel · meting 2</th><td>67,3%</td></tr>
+          <tr><th scope="row">Stabiel</th><td>78,8%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="result-note">De selectiegebieden en kalibratiewaarden verschilden tussen sommige metingen. Daardoor is dit geen volledig gecontroleerde vergelijking.</p>
+    <h3>Laatste meting · Stabiel</h3>
+    <dl class="result-summary">
+      <div><dt>Meetpunten</dt><dd>358</dd></div>
+      <div><dt>Meetduur</dt><dd>39,1 seconden</dd></div>
+      <div><dt>Aanrakingen herkend</dt><dd>5 van de 5</dd></div>
+      <div><dt>Extra triggers</dt><dd>Geen</dd></div>
+      <div><dt>Reactietijd aanraken</dt><dd>Gemiddeld 0,83 seconden</dd></div>
+      <div><dt>Reactietijd loslaten</dt><dd>Gemiddeld 0,96 seconden</dd></div>
+    </dl>
+    <p class="result-note">De reactietijden zijn indicatief, omdat ik de aanrakingen handmatig heb gemarkeerd.</p>
+
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations">Tijdens deze test heb ik veel verschillende instellingen en technieken uitgeprobeerd. In het begin werden aanrakingen niet altijd herkend en bleef de detectie soms actief nadat ik de bol had losgelaten. Ook het aanraken op de grens tussen twee sectoren zorgde voor problemen.
+
+Door verschillende aanpassingen te testen en de meetgegevens te vergelijken, heb ik de detectie kunnen verbeteren. Met de stabiele preset werden alle vijf aanrakingen tijdens de laatste meting herkend. Het systeem reageert soms nog wat traag, maar werkt al een stuk beter dan in het begin.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion">Na uitgebreid testen heb ik een werkende manier gevonden om aanrakingen van de plasmabol automatisch te herkennen met een webcam. De combinatie van helderheid en energieconcentratie lijkt hiervoor geschikt.
+
+De detectie is nog niet perfect, maar werkt voorlopig goed genoeg om verder te experimenteren met interactieve visuals. Tijdens het testmoment op Transfo wil ik de camerapositie, lichtomstandigheden en instellingen verder onderzoeken.</textarea></div>
+    </div>
+    <div class="actions">
+      <button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button>
+      <!-- Verbind opslaan en export met een unieke localStorage-sleutel per test.
+           Gebruik de bestaande opslag als basis en behoud eerdere resultaten. -->
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+    <details class="test-disclosure measurement-files"><summary>Meetbestanden en instellingen · bewijsmateriaal</summary><div class="notes"><div><h3>Meetbestanden (CSV)</h3><ul><li><a href="evidence/test-05-metingen-1796253336871.csv" download>test-05-metingen-1796253336871.csv ↓</a></li><li><a href="evidence/test-05-metingen-1796253922039.csv" download>test-05-metingen-1796253922039.csv ↓</a></li><li><a href="evidence/test-05-metingen-1796254078815.csv" download>test-05-metingen-1796254078815.csv ↓</a></li><li><a href="evidence/test-05-metingen-1796254256589.csv" download>test-05-metingen-1796254256589.csv ↓</a></li><li><a href="evidence/test-05-metingen-1796254574921.csv" download>test-05-metingen-1796254574921.csv ↓</a></li></ul></div><div><h3>Detectie-instellingen (JSON)</h3><ul><li><a href="evidence/test-05-instellingen-1796253454894.json" download>test-05-instellingen-1796253454894.json ↓</a></li><li><a href="evidence/test-05-instellingen-1796253925467.json" download>test-05-instellingen-1796253925467.json ↓</a></li><li><a href="evidence/test-05-instellingen-1796254080395.json" download>test-05-instellingen-1796254080395.json ↓</a></li><li><a href="evidence/test-05-instellingen-1796254259095.json" download>test-05-instellingen-1796254259095.json ↓</a></li><li><a href="evidence/test-05-instellingen-1796254576845.json" download>test-05-instellingen-1796254576845.json ↓</a></li></ul></div></div></details>
+    <div class="evidence"></div>
+  </section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>Kalibreer zonder aanraking: 5 seconden bij Origineel en Experimenteel, 15 seconden bij Stabiel. De oorspronkelijke concentratiescore wordt berekend voor acht sectoren en voor acht sectoren die 22,5° gedraaid zijn. De hoogste score wordt gebruikt, zowel bij kalibratie als bij detectie. Helderheid ondersteunt de detectie. Smoothing, hysterese en de activatieduur zijn behouden. Verandert de camera, selectie of verlichting? Kalibreer opnieuw.</p>
+  </details>
+  <footer class="footer">Energy Never Dies · Technical tests</footer>
+</main>
+<script type="module" src="trigger.js"></script>
+</body>
+</html>

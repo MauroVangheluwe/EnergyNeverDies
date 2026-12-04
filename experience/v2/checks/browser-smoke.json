@@ -1,0 +1,16 @@
+{
+  "state": {
+    "title": "Energy Never Dies — V2",
+    "tabs": [
+      "Visuals",
+      "Sound",
+      "Interaction",
+      "Settings"
+    ],
+    "message": "",
+    "status": "Breath gereed · Play om te starten."
+  },
+  "hold": "Aangeraakt · handmatig · 1 contacten",
+  "release": "Losgelaten · handmatig · 1 contacten",
+  "errors": []
+}

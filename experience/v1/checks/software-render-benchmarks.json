@@ -1,0 +1,65 @@
+[
+  {
+    "layers": 2,
+    "resolution": [
+      960,
+      540
+    ],
+    "durationSeconds": 0.9113000000715256,
+    "metrics": {
+      "frames": 7,
+      "averageFPS": 15.673981190385812,
+      "minFPS": 13.736263745260935,
+      "maxFPS": 17.54385964912281,
+      "meanFrameTimeMs": 63.80000000340598,
+      "p95FrameTimeMs": 72.79999995231628,
+      "framesOver25ms": 7,
+      "hiddenFrameIntervals": 0,
+      "possibleThrottling": false,
+      "errors": []
+    },
+    "environment": "headless Chrome met SwiftShader; acht directe renderframes met readback-synchronisatie, geen rAF- of M2 Pro GPU-benchmark"
+  },
+  {
+    "layers": 4,
+    "resolution": [
+      960,
+      540
+    ],
+    "durationSeconds": 1.2701000000238418,
+    "metrics": {
+      "frames": 7,
+      "averageFPS": 6.322825399556726,
+      "minFPS": 6.082725061709389,
+      "maxFPS": 6.485084304090578,
+      "meanFrameTimeMs": 158.15714286054884,
+      "p95FrameTimeMs": 164.39999997615814,
+      "framesOver25ms": 7,
+      "hiddenFrameIntervals": 0,
+      "possibleThrottling": false,
+      "errors": []
+    },
+    "environment": "headless Chrome met SwiftShader; acht directe renderframes met readback-synchronisatie, geen rAF- of M2 Pro GPU-benchmark"
+  },
+  {
+    "layers": 6,
+    "resolution": [
+      960,
+      540
+    ],
+    "durationSeconds": 2.1665,
+    "metrics": {
+      "frames": 7,
+      "averageFPS": 3.689064558629776,
+      "minFPS": 3.4965034965034967,
+      "maxFPS": 3.9123630669277074,
+      "meanFrameTimeMs": 271.07142857142856,
+      "p95FrameTimeMs": 286,
+      "framesOver25ms": 7,
+      "hiddenFrameIntervals": 0,
+      "possibleThrottling": false,
+      "errors": []
+    },
+    "environment": "headless Chrome met SwiftShader; acht directe renderframes met readback-synchronisatie, geen rAF- of M2 Pro GPU-benchmark"
+  }
+]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 — Brightness Detection</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="brightness.css">
+</head>
+<body class="test-page" data-test-id="02" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 02</span> · Plasmabol / beeldanalyse</p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Brightness Detection</h1>
+    <p class="intro">Verandert de helderheid van de plasmabol bij aanraking?</p>
+  </div>
+  <section class="experiment" aria-label="Helderheidsexperiment">
+  <div class="toolbar">
+    <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+    
+    <span id="camera-status" class="status" role="status">Camera uit</span>
+  </div>
+  <div class="experiment-previews">
+    <section>
+      <h3>Webcam</h3>
+      <div class="preview" id="live-preview">
+        <span class="placeholder" id="placeholder">Start de camera om te beginnen.</span>
+        <canvas id="live" hidden aria-label="Webcambeeld met cirkelvormige selectie"></canvas>
+      </div>
+      <video id="video" autoplay playsinline muted hidden></video>
+    </section>
+    <section>
+      <h3>Zwart-witfilter</h3>
+      <div class="preview"><canvas id="binary" width="640" height="360" aria-label="Zwart-witbeeld: pixels boven de drempel binnen de cirkel zijn wit"></canvas></div>
+  <div class="threshold-control">
+      <label for="threshold" class="threshold-label">Drempel <output id="threshold-value">200</output> / 255</label>
+      <input id="threshold" type="range" min="0" max="255" value="200">
+  </div>
+    </section>
+  </div>
+  <p class="small muted selection-help">Sleep de cirkel rond de bol. Versleep het vierkant om de cirkel te vergroten of verkleinen.</p>
+  <p id="message" role="status"></p>
+  <div class="live-measurements">
+    <div class="metrics">
+      <div><span class="mono small">Gemiddelde helderheid</span><strong id="mean">—</strong></div>
+      <div><span class="mono small">Piekhelderheid</span><strong id="p99">—</strong></div>
+      <div><span class="mono small">Heldere pixels</span><strong id="percentage">—</strong></div>
+    </div>
+    <div class="actions">
+      <button id="start-measurement" class="primary" disabled>Start →</button>
+      <button id="touch-toggle" aria-pressed="false" disabled>Niet aangeraakt</button>
+      <button id="stop-measurement" disabled>Stop</button>
+      <span class="secondary-actions"><button id="capture" class="subtle" disabled>Screenshot ↓</button><button id="csv" class="subtle" disabled>CSV ↓</button></span>
+    </div>
+    <canvas id="graph" width="1100" height="240" role="img" aria-label="Grafiek van de meting: gemiddelde helderheid en piekhelderheid van 0 tot 255, heldere pixels van 0 tot 100 procent"></canvas>
+    <p class="graph-caption">Druk op spatie wanneer je de bol aanraakt of loslaat.</p>
+
+    <p id="measurement-status" class="mono small" role="status">Klaar om te meten.</p>
+
+  </div>
+  </section>
+
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <div class="comparison-table">
+      <table>
+        <caption>Drie fysieke metingen · percentage heldere pixels</caption>
+        <thead><tr><th scope="col">Omgeving</th><th scope="col">Drempel</th><th scope="col">Zonder aanraking</th><th scope="col">Met aanraking</th><th scope="col">Relatieve stijging</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Kamerverlichting</th><td>180</td><td>24,62%</td><td>30,05%</td><td>+22,1%</td></tr>
+          <tr><th scope="row">Donker</th><td>180</td><td>17,32%</td><td>18,59%</td><td>+7,3%</td></tr>
+          <tr><th scope="row">Donker</th><td>220</td><td>3,57%</td><td>5,62%</td><td>+57,3%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="result-limitations"><strong>Beperkingen:</strong> overlappende meetwaarden, automatische camerabelichting, handmatige markeringen en een licht gewijzigde selectiecirkel tussen meting 1 en 2.</p>
+    <p class="measurement-evidence"><a href="test-02-metingen-1796249241455.csv" download>Meetgegevens en bewijsmateriaal: CSV met alle drie de meetsessies ↓</a></p>
+
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations" placeholder="Wat verandert bij aanraking? Vergelijk de drie meetwaarden.">Tijdens drie metingen werd de helderheid van de plasmabol onderzocht met en zonder aanraking, bij verschillende lichtomstandigheden en helderheidsdrempels. De grootste relatieve verandering werd gemeten in een donkere omgeving met een drempel van 220. Het percentage heldere pixels steeg hierbij gemiddeld met 57,3%.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion" placeholder="Is helderheidsverandering bruikbaar? Onder welke omstandigheden?">Helderheidsanalyse is een bruikbare techniek om veranderingen in de plasmabol waar te nemen, maar is op zichzelf onvoldoende voor betrouwbare aanraakdetectie. In een volgende test wordt onderzocht of de ruimtelijke concentratie van de energiestralen een betrouwbaarder signaal oplevert.</textarea></div>
+    </div>
+    <div class="actions">
+      
+      <button id="save" class="primary">Bewaar resultaten →</button><button id="export" class="subtle">Download notities ↓</button>
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+  </section>
+    <details class="test-disclosure">
+      <summary>Technische details</summary>
+      <p>Alleen pixels binnen de cirkel worden geanalyseerd. De zwart-witfilter toont pixels met een luminantie strikt boven de ingestelde drempel in het wit.</p>
+      <p>Gemiddelde helderheid en piekhelderheid gebruiken een schaal van 0–255. Piekhelderheid is het 99e percentiel, berekend met de nearest-rank-methode, om losse uitschieters te beperken. Heldere pixels is het percentage pixels boven de drempel (0–100%).</p>
+      <p>Luminantie = 0,2126 R + 0,7152 G + 0,0722 B op camerawaarden. Dit is geen fysieke lichtmeting. Analyse gebeurt op maximaal 640 pixels breed, circa 10 keer per seconde.</p>
+      <p id="resolution" class="mono small muted"></p>
+      <p>Houd camera-instellingen en omgevingslicht constant: automatische belichting kan de vergelijking beïnvloeden. Aanraking en loslaten worden uitsluitend handmatig gemarkeerd.</p>
+      <p>De CSV bevat timestamps, meetwaarden, handmatige markeringen, drempel en cirkelinstellingen. Eerdere metingen blijven beschikbaar tot je de pagina sluit. Download je CSV en screenshots vooraf.</p>
+    </details>
+  <footer class="footer">Test 02 · Brightness Detection</footer>
+</main>
+<script type="module" src="brightness.js"></script>
+</body>
+</html>

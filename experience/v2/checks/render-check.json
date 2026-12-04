@@ -1,0 +1,35 @@
+{
+  "kind": "Gerichte headless/SwiftShader-softwarecontrole; geen fysieke performancevalidatie",
+  "modes": [
+    {
+      "mode": "identical",
+      "sum": 21279801,
+      "layers": 6
+    },
+    {
+      "mode": "mirrored",
+      "sum": 21279798,
+      "layers": 6
+    },
+    {
+      "mode": "continuous",
+      "sum": 22422615,
+      "layers": 6
+    }
+  ],
+  "liveModes": [
+    "original",
+    "mask",
+    "palette",
+    "particles"
+  ],
+  "fullHD": true,
+  "playback": {
+    "time": "8:10 / 11:12",
+    "status": "Breath gereed · Play om te starten.",
+    "message": "",
+    "v1Untouched": true
+  },
+  "fullscreen": "not granted",
+  "errors": []
+}

@@ -1,0 +1,34 @@
+// Alleen camera/detectie delen; visuele composities en benoemde presets blijven per versie.
+export const SHARED_CAMERA_KEY='end-experience-shared-camera';
+const copy=v=>structuredClone(v);
+const digest=p=>JSON.stringify({detection:p.detection,manualBaseline:p.manualBaseline,deviceId:p.deviceId});
+function valid(p){const d=p?.detection;return Boolean(d&&['activationThreshold','releaseThreshold','smoothingMs','activationMs','releaseMs','calibrationMs','threshold'].every(k=>Number.isFinite(d[k])&&d[k]>=0)&&['roi','exclusion'].every(k=>d[k]&&['x','y','r'].every(n=>Number.isFinite(d[k][n]))&&d[k].r>0));}
+function read(storage,key){try{return JSON.parse(storage.getItem(key)||'null');}catch{return null;}}
+export function profileFrom(config,source,deviceId=null){if(!valid(config))throw Error('Geen volledig geldig detectieprofiel beschikbaar.');const p={detection:copy(config.detection),manualBaseline:copy(config.manualBaseline||null),deviceId:deviceId||config.manualBaseline?.cameraId||null,source};
+ // Een bekende, werkelijk gekalibreerde bronresolutie behouden; geen waarden raden.
+ if(!p.detection.captureConstraints&&(!p.detection.captureSize||p.detection.captureSize==='source')){try{const stamp=JSON.parse(p.manualBaseline?.pipeline||'{}');if(Number.isFinite(stamp.sourceWidth)&&Number.isFinite(stamp.sourceHeight))p.detection.captureConstraints={width:{ideal:stamp.sourceWidth},height:{ideal:stamp.sourceHeight}};}catch{}}
+ return p;}
+export function initialProfile(storage,config,source){const existing=read(storage,SHARED_CAMERA_KEY);if(valid(existing))return existing;const v2=read(storage,'end-experience-v2')?.config;const seed=valid(v2)?profileFrom(v2,'V2',storage.getItem('end-v2-camera-device')):profileFrom(config,source);seed.detection.autoRestoreBaseline=true;const p={...seed,revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};try{storage.setItem(SHARED_CAMERA_KEY,JSON.stringify(p));}catch{p.persistenceError=true;}return p;}
+export class SharedCamera{
+ constructor(config,source,storage=globalThis.localStorage){this.source=source;this.storage=storage;this.applying=false;this.profile=initialProfile(storage,config,source);if(!config.cameraBeforeShared)config.cameraBeforeShared={detection:copy(config.detection),manualBaseline:copy(config.manualBaseline||null)};this.overlay(config,this.profile);}
+ overlay(config,p){config.detection=copy(p.detection);config.manualBaseline=copy(p.manualBaseline);config.sharedCameraDevice=p.deviceId;this.profile=copy(p);this.lastDigest=digest({...p,detection:config.detection});}
+ publish(config,track){if(this.applying)return false;const p=profileFrom(config,this.source,config.sharedCameraDevice||track?.getSettings?.().deviceId||this.profile.deviceId);const fingerprint=digest(p);if(fingerprint===this.lastDigest)return false;const next={...p,revision:crypto.randomUUID(),updatedAt:new Date().toISOString()};try{this.storage.setItem(SHARED_CAMERA_KEY,JSON.stringify(next));}catch{this.profile.persistenceError=true;this.status();return false;}this.profile=next;this.lastDigest=fingerprint;this.status();return true;}
+ bind(plasma,{getConfig,persist,refresh=()=>{}}){this.plasma=plasma;this.getConfig=getConfig;this.persist=persist;this.refresh=refresh;this.queue=Promise.resolve();
+  plasma.camera.selectDevice(this.profile.deviceId||'').catch(e=>plasma.report(e));
+  const start=plasma.startStream.bind(plasma);plasma.startStream=async stream=>{await start(stream);this.awaitingRestore=Boolean(getConfig().manualBaseline&&getConfig().detection.autoRestoreBaseline&&!plasma.baselineCompatible());getConfig().sharedCameraDevice=stream.getVideoTracks()[0].getSettings().deviceId;if(this.publish(getConfig(),stream.getVideoTracks()[0]))persist();this.status();};
+  const calibrate=plasma.calibrate.bind(plasma);plasma.calibrate=(...args)=>{this.awaitingRestore=false;return calibrate(...args);};
+  const tick=plasma.tick.bind(plasma);plasma.tick=now=>{tick(now);if(this.awaitingRestore&&plasma.baselineCompatible()){this.awaitingRestore=false;plasma.restoreBaseline();}};
+  this.listener=e=>{if(e.key!==SHARED_CAMERA_KEY||!e.newValue)return;let p;try{p=JSON.parse(e.newValue);}catch{return;}if(!valid(p)||p.revision===this.profile.revision)return;this.queue=this.queue.catch(()=>{}).then(()=>this.apply(p)).catch(e=>plasma.report(e));};window.addEventListener('storage',this.listener);
+  const bar=document.createElement('div');bar.className='suite-bar';this.output=document.createElement('span');this.output.className='suite-hint';const use=document.createElement('button');use.className='subtle';use.textContent='Gedeeld profiel herstellen';use.onclick=()=>{const p=read(this.storage,SHARED_CAMERA_KEY);if(valid(p))this.queue=this.queue.catch(()=>{}).then(()=>this.apply(p)).catch(e=>plasma.report(e));};bar.append(this.output,use);document.querySelector('#camera-panel').prepend(bar);this.status();
+ }
+ status(){if(this.output)this.output.textContent=this.profile.persistenceError?'Delen kon niet worden opgeslagen. Exporteer je instellingen.':`Camera gedeeld met V1 en V2 · bron ${this.profile.source} · ${new Date(this.profile.updatedAt).toLocaleTimeString('nl-BE')}`;}
+ async apply(p){this.applying=true;const config=this.getConfig(),plasma=this.plasma,wasActive=Boolean(plasma.camera.stream),oldDevice=plasma.camera.stream?.getVideoTracks()[0].getSettings().deviceId,deviceChanged=wasActive&&p.deviceId&&oldDevice!==p.deviceId;
+  try{if(deviceChanged)plasma.camera.stop();this.overlay(config,p);plasma.config=config;plasma.detector.invalidate('Gedeeld profiel geladen; baseline wordt gecontroleerd.');plasma.activeBaselineSignature=null;plasma.previousBaseline=null;plasma.review=false;plasma.approvedSignature=null;plasma.calibratedAt=config.manualBaseline?.calibratedAt||null;plasma.restored=false;this.awaitingRestore=Boolean(config.manualBaseline);plasma.settingsChanged();
+   if(p.deviceId)await plasma.camera.selectDevice(p.deviceId);
+   if(plasma.camera.stream){await plasma.setCaptureSize(config.detection.captureSize||'source',{preserveProfile:true});const track=plasma.camera.stream.getVideoTracks()[0],settings=config.detection.cameraSettings?.[track.getSettings().deviceId];if(settings)await plasma.cameraSettings.apply(settings);if(config.manualBaseline){plasma.restoreBaseline();this.awaitingRestore=!plasma.baselineCompatible();}}
+   else{plasma.pendingProfileRestore=Boolean(config.manualBaseline);if(deviceChanged)await plasma.camera.start(p.deviceId);}
+   this.persist();this.refresh();this.status();
+  }finally{this.applying=false;}
+ }
+ keepCamera(previous,next){next.detection=copy(previous.detection);next.manualBaseline=copy(previous.manualBaseline);next.sharedCameraDevice=previous.sharedCameraDevice;next.cameraProfileId=previous.cameraProfileId;if(previous.cameraBeforeShared&&!next.cameraBeforeShared)next.cameraBeforeShared=copy(previous.cameraBeforeShared);}
+}

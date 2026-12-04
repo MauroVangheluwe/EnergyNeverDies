@@ -1,0 +1,152 @@
+# Energy Never Dies — V1
+
+V1 is het eerste geïntegreerde prototype, geen Test 18 en geen fysiek gevalideerde eindinstallatie. Open **Final Experience — versies → V1** op het dashboard, of `http://127.0.0.1:5500/experience/v1/`.
+
+## Meteen gebruiken
+
+1. Wacht tot Breath en de analyse geladen zijn en druk op **Play**. De extra transientanalyse draait in een worker; de originele analyse blijft beschikbaar.
+2. Begin met de standaardcompositie. Full HD is de voorlopige standaard, met een doel van 60 FPS. Kies Medium of Low als de praktijkperformance tegenvalt.
+3. Kies **Manual** en houd de knop, muis op het beeld of spatie ingedrukt. Tekstvelden gebruiken spatie gewoon als tekst. Vergelijk daarna de zeven triggerpresets onder Experience of Trigger Editor.
+4. Bewerk lagen, kleuren, mappings en keyframes via de tabs. Bewaar interessante combinaties onder Presets en exporteer een V1-JSON.
+5. Voor echte detectie: open Plasma Detection, start de camera, positioneer beide cirkels en kalibreer zonder aanraking (standaard 15 seconden). Een geslaagde kalibratie wordt automatisch bewaard. Kies daarna Live Plasma Detection en controleer bekende aanrakingen. Een passend opgeslagen profiel kan handmatig, of met de optionele automatische herstelinstelling, opnieuw gebruikt worden.
+
+Het bestaande Technical Tests-dashboard, alle 17 afgeronde digitale tests en de fysieke voorbereidingen blijven beschikbaar. V1 heeft geen automatisch ingevulde onderzoeksresultaten.
+
+## Architectuur en hergebruik
+
+| Onderdeel | Implementatie |
+| --- | --- |
+| Centrale bediening en compacte editors | `experience/v1/app.js`, `index.html`, `v1.css` |
+| Configuratieschema en startcompositie | `model.mjs` |
+| Centrale audioklok en passage-loops | `audio.js`, met bestaande ExperienceAudio en AudioPlayer |
+| Referentieanalyse | Ongewijzigde Test 08-JSON, sampleAnalysis/eventsBetween en realtime AudioFeatureAnalyzer |
+| Aanvullende transientwaarden | `transients-worker.mjs`; geen vervanging van de referentieanalyse |
+| Audio-/triggermodulatie per laag | `modulation.mjs`, `trigger.mjs` |
+| Handmatige, automatische en live input | `interaction.mjs` |
+| Tijdlijn en interpolatie | `timeline.mjs` |
+| Paletten en kleurinterpolatie | `colors.mjs` |
+| Rendering, compositing en projectiepreview | `renderer.js`, als uitbreiding van de Test 17 LayerRenderer |
+| Cameracapture | Bestaande `tests/camera.js` |
+| Plasmadetectie en kalibratie | `detection.js`, met ongewijzigde Test 05-detector en beeldanalyse |
+| Performance | Bestaande FrameMetrics, korte benchmark en expliciete fouten-/visibilityregistratie |
+| Presets en lokale opslag | `storage.mjs` |
+
+Er zijn geen nieuwe externe dependencies of CDN's. De oorspronkelijke Canvas- en WebGL-tests zijn niet inhoudelijk aangepast. Rendering gebruikt één WebGL-context met hergebruikte buffers. Glow gebruikt een kleine nabewerking; trails bewaren alleen voor relevante actieve lagen een eigen texture. Verborgen lagen worden overgeslagen en ongebruikte trailtextures vrijgegeven.
+
+## Visuele basis
+
+De standaard heeft zes verschillende functies: Ambient Energy, Organic Energy, Moving Energy, Electric Energy, Energy Transformation en Human Energy. De laatste laag begint onzichtbaar en kan lokaal ontstaan door interactie. De soundscape blijft de primaire bron. De V1-startcompositie is een proefontwerp, geen goedgekeurde art direction.
+
+De bestaande zes WebGL-visuals, velden, particles, gloed en optionele live plasmabeelden zijn beschikbaar. Lagen kunnen toegevoegd, gedupliceerd, verwijderd, versleept, verborgen en solo bekeken worden. Per type worden relevante instellingen getoond. De editor heeft geen vaste laaglimiet; meer lagen geven een performancewaarschuwing. Controleer de werkelijke prestaties voordat je een zware combinatie gebruikt.
+
+Normal, Additive, Screen en Lighten worden echt gecombineerd. Gematigde standaard-opacity, Screen en een zachte eindcompressie beperken overbelichting; hoge additive waarden kunnen nog steeds kleuren laten verzadigen.
+
+Het standaardpalet is Energy Contrast: **#1345CF, #FF4A1C, #FFD52B**. Alle kleuren, paletten, gradients en tijdelijke interactiekleuren blijven aanpasbaar.
+
+## Audio, ritme en tijdlijn
+
+Eén AudioContext-klok stuurt playback, analyse, keyframes en automatische simulatie. De camera gebruikt een eigen begrensde analysescheduler, omdat detectie ook bij gepauzeerde audio moet blijven werken. Dit is geen tweede experience-tijdlijn.
+
+De originele analyse heeft zeven waarden en wordt standaard vooraf geladen. Realtime blijft beschikbaar. Iedere laag heeft eigen gain, threshold, invert, min/max, smoothing en attack/release. Mappingwaarden worden bij de basis- of tijdlijnwaarde opgeteld. Een opacitybasis van 0 maakt het mogelijk een laag uitsluitend via audio zichtbaar te maken. Peaks en onsets gebruiken nieuwe events; seek reset de cursor en speelt geen overgeslagen gebeurtenissen af.
+
+De ongewijzigde referentie bevat tussen **8:00 en 8:48** 960 punten, 50 peak-events en 18 onset-events. Dit staat rechtstreeks berekend in `experience/v1/audio-reference-report.json`; dit zijn geen gevalideerde beats.
+
+V1 berekent daarnaast in een worker ongesmoothde bandveranderingen en spectral flux op 25 ms-intervallen, FFT 2048. Gain, threshold en cooldown bepalen een aparte rhythm-envelope voor elektrische details. Dit is **transientgevoelige analyse**, geen bewezen drumdetectie. Het origineel blijft intact. De fijnere ritmische werking moet auditief en visueel beoordeeld worden.
+
+De volledige tijdlijn duurt 672 seconden. De starttijdlijn gebruikt gemeten audioverhoudingen per venster voor onafhankelijke opacitytracks. Kleurverloop en de compositiekeuzes blijven experimenteel. Keyframes zijn per laag en parameter te bewerken, verslepen, toevoegen en verwijderen. Numerieke waarden en kleuren interpoleren vloeiend. De start- en eindwaarden sluiten aan voor de standaardloop; eigen keyframes kunnen alsnog een sprong veroorzaken. Passage-loops gebruiken dezelfde grenzen voor het hoorbare en het analysepad.
+
+## Detectie en bezoekersinteractie
+
+De stabiele Test 05-methode is daadwerkelijk aangesloten: twee overlappende sectorverdelingen, onafhankelijk verstelbare uitsluitingscirkel, helderheid als ondersteuning, dezelfde normalisatie, minimale standaardafwijkingen, concentratiepoorten, smoothing, hysterese en timers. De oorspronkelijke detector en analysebestanden zijn ongewijzigd.
+
+Startparameters: 220, gevoeligheid als referentie 90, activatie 1,95, release 1,65, smoothing 180 ms, activatieduur 300 ms, releaseduur 200 ms en kalibratie 15 s. De drempels zijn onafhankelijk; gevoeligheid overschrijft ze niet. Dit zijn eerdere startinstellingen, geen universele optimumwaarden. Er is bewust geen onbewezen adaptieve baseline toegevoegd.
+
+Cirkels, camera of detectie-instellingen wijzigen vereist herkalibratie. Opgeslagen baselines worden uitsluitend op expliciete keuze gebruikt en alleen bij dezelfde camera, resolutie, selectie en helderheidsdrempel. Camera-uitval of een ongeldig signaal veroorzaakt geen actieve live trigger; audio en visuals blijven doorgaan. Dezelfde camera kan opnieuw gestart worden, gevolgd door kalibratie.
+
+De interface toont detectiescore, concentratie, helderheid, richting, cameraresolutie, gerapporteerde camera-FPS en ontvangen videoframes/s wanneer de browser die kan meten. Analyse loopt maximaal ongeveer 10 Hz op maximaal 640 pixels breed. De grafiek toont de echte score en drempels. Indicatieve signaalsterkte is geen gekalibreerde detectiekans; richting is een schatting uit de energiestralen en niet automatisch de exacte vingerpositie. Bij ontbrekende richting blijft binaire interactie beschikbaar.
+
+De begeleide meting scheidt training en validatie. Werkelijke aanrakingen worden handmatig gemarkeerd. Meetgegevens worden apart lokaal bewaard en zijn als JSON te exporteren. Accuracy, precision en recall zijn per geldig analysemoment. Gemiste/extra contacten en reactietijden worden indicatief via eventmatching berekend, niet als fysieke schermlatentie. Een drempelvoorstel gebruikt uitsluitend trainingspunten met voldoende scheiding; toepassing gebeurt pas via Voorstel accepteren. Daarna is een aparte validatiemeting nodig.
+
+Manual, Automatic Simulation en Live Plasma Detection gebruiken één inputmanager. Lang vasthouden is één contact. Reacties kunnen per laag touch, hold, move of release volgen, met eigen hoeveelheid, grenzen, attack, hold, decay, release en smoothing. Zeven triggerpresets verschillen in doelparameters; de standaard combineert Energy Injection met lokale vervorming van bestaande energie. Handmatige wijzigingen worden als Handmatig aangegeven.
+
+De optionele webcamlaag gebruikt echte beeldpixels, masking, zachte brightness filtering, aanpasbare randzachtheid, optionele centrale uitsluiting, kleur, glow, trails en vervorming. De filterdrempel staat los van de detectiedrempel. Er worden geen camerabeelden automatisch opgeslagen. De beeldtexture wordt op het analysetempo vernieuwd; deze optionele laag vraagt nog verdere beoordeling op vloeiendheid en achtergrondverwijdering.
+
+## Projectie en performance
+
+Identical herhaalt de compositie, Mirrored spiegelt het tweede vlak en Continuous verdeelt één brede compositie. De gecombineerde preview gebruikt **één** renderbudget: Full HD betekent hier 1920 × 1080 totaal. Dit zijn nog geen twee afzonderlijke Full HD-outputs. De kleur- en layoutrendering kan later door aparte outputvensters gebruikt worden, maar die zijn nu niet gebouwd.
+
+Low, Medium en Full HD, 30/60/native FPS, actuele lagen/resolutie, frametijden, P95 en intervallen boven 25 ms zijn beschikbaar. Fouten en mogelijke browser-throttling worden apart gemeld. GPU-belasting en GPU-timing worden niet verzonnen of uit FPS afgeleid. Optionele kwaliteitsverlaging grijpt na aanhoudend lage gemeten FPS in en meldt dat. Veilige compositie en rendererherstel zijn expliciete terugvalacties.
+
+## Opslag en presets
+
+V1 gebruikt `end-experience-v1`; begeleide metingen gebruiken `end-experience-v1-measurements`. Er wordt niets naar testopslag verplaatst. Presets kunnen de hele experience, een compositie, paletten, audiomappings, tijdlijn, triggers of expliciet opgeslagen kalibratie bevatten. Opslaan, laden, hernoemen, dupliceren, verwijderen, JSON-import/export, standaardherstel en een expliciet bewaarde werkende configuratie zijn beschikbaar. Het configuratieschema is versie 1.
+
+Audio en analyse blijven losse bestanden. Exports noemen de benodigde standaardbestanden of eigen bestandsmetadata. Herlaad eigen bestanden na een nieuwe browsersessie. Bewaar ook een externe JSON-kopie; browseropslag is geen volledige projectback-up.
+
+## Uitgevoerde controles
+
+- `node experience/v1/verify.mjs`: schema, roundtrip, onafhankelijke audio, visibility/Solo, keyframes/kleur, triggerconfiguraties en envelopes, originele detector/vasthouden/loslaten, validatiematen, gescheiden opslag, audioklok, passage-loops en seek zonder oude events.
+- De bestaande `tests/layers/verify.mjs` en `tests/experience/verify.mjs` blijven slagen.
+- Aparte headless Chrome met SwiftShader: audio en beide analyses geladen, tien panelen geopend, meerdere lagen echt getekend, drie projectiemodi vergeleken, een Full HD-render uitgevoerd, handmatige touch/release, presetopslag en een 15-seconden softwarebenchmark gecontroleerd.
+- Synthetische camera: starten/stoppen, videoframe-FPS, analyse en veilige live-fallback gecontroleerd. Dit was geen echte webcam of plasmabol.
+- Aanvullend 2, 4 en 6 lagen met acht readback-gesynchroniseerde softwareframes gecontroleerd. Deze tijden zijn geen rAF- of M2 Pro GPU-benchmark en worden niet als installatieperformance gepresenteerd.
+- Technische bronregistraties staan in `experience/v1/checks/`. Ze zijn geen nieuwe onderzoeksresultaten van Test 17.
+
+## Nog te valideren en volgende stappen
+
+- Werkelijke Full HD-performance met zes of meer lagen op de MacBook-GPU; de headless software-renderer is hiervoor niet representatief.
+- Volledige V1-playback van 11:12, langere loops, stabiliteit en exacte auditieve synchronisatie.
+- Fullscreen in de gewone browser. Het gebruikt de bestaande Fullscreen API; de headless Mac-omgeving is hiervoor niet betrouwbaar gebleken.
+- Echte Dell-webcam, plasmabol, detectie-/richtingbetrouwbaarheid, camerapositie, lichtomstandigheden en de bruikbaarheid van voorgestelde drempels.
+- Artistieke beoordeling van de kleuren, ritmische reacties, vrijgekomen zichtbaarheid en natuurlijke triggerreacties.
+- Fysieke doeken/projectoren, masking/mapping en twee eigen outputvensters volgen later.
+
+Begin met Play en de standaardcompositie, vergelijk daarna de triggerpresets. Bewaar je keuzes voordat je live detectie of een langere performanceproef doet. Nieuwe V2- of latere versies komen als aparte entries onder Final Experience — versies; V1 is geen genummerde technische test.
+
+
+## Update — detectie, triggercontinuïteit en kalibratie
+
+Deze wijziging is beperkt tot V1-camera, detectie en triggerverwerking. De oorspronkelijke Test 05-detector en alle eerdere tests blijven ongewijzigd. Audio, tijdlijn, kleuren, compositie en opgeslagen presets zijn niet aangepast. De opgegeven werkende waarden (0,95 / 0,65; smoothing 120 ms; activatie 150 ms; release 200 ms; kalibratie 15 s) zijn **niet automatisch toegepast**. De bestaande opslag wordt gewoon geladen. De echte browseropslag kon tijdens deze ronde niet worden uitgelezen: automatische browsergoedkeuring was niet beschikbaar wegens een gebruikslimiet. In Detection & Interaction Debug staan zowel de actieve detectorparameters als de werkelijk door V1 gelezen opgeslagen detectieparameters.
+
+### Camera en verwerking
+
+- De oude 10 Hz-analyse en de FPS-teller hadden al afzonderlijke schedulers. Een gemelde 6 FPS is dus niet bewezen een gevolg van de 10 Hz-limiet. `requestVideoFrameCallback` meet compositorpresentaties, geen rechtstreeks USB-cameratransport. Verborgen video, hoofdthreadbelasting en de browsercompositor blijven mogelijke oorzaken; er is geen fysieke oorzaak vastgesteld.
+- De videobron staat niet meer op `display:none` en staat buiten het verborgen detectiepaneel. Dit vermijdt één mogelijke oorzaak van callback-throttling. Unieke compositorframes (`presentedFrames`), callbackfrequentie, de aparte videoframeteller, ingestelde camera-FPS, analyse-Hz en render-FPS worden afzonderlijk getoond. Decodering/compositorpresentatie zijn geen directe meting van alle fysieke cameraframes.
+- Eén begrensde analysescheduler verwerkt nieuwe frametellers en heeft geen backlog. Hij gebruikt de videoframeteller als die beschikbaar is, anders nieuwe `mediaTime` uit de videocallback; alleen zonder beide APIs gebruikt hij een expliciet als geschat gelabelde `currentTime`-fallback. Er is één stream, één analysescheduler en één bestaande renderloop. Callback en scheduler kunnen hetzelfde frame niet dubbel analyseren.
+- Keuze tussen 10, 15, 20 en 30 Hz; zonder bestaande keuze blijft 10 Hz behouden. Werkelijke frequentie hangt af van nieuwe frames, tabbladzichtbaarheid en beschikbare hoofdthreadtijd. Interne analyse blijft maximaal 640 pixels breed. De ingestelde cameraprofielresolutie blijft behouden; 640 × 360 en 1280 × 720 zijn expliciete lichtere opties, geen stilzwijgende wijziging van de camera.
+- De detectiepreview wordt alleen in het zichtbare detectiepaneel en maximaal 10 keer per seconde getekend. Zijn pixelmasker blijft exact dezelfde selectie als de analyse. Annotatie van het centrale masker gebeurt alleen waar nodig. De optionele webcamvisual-textuur wordt uitsluitend verwerkt als een zichtbare webcamlaag bestaat.
+
+### Detector en triggers
+
+- De bestaande helderheidsanalyse, beide overlappende sectorverdelingen, concentratiescore, normalisatie, hysterese en timers blijven de standaard. Een V1-adapter voegt uitsluitend optionele afzonderlijke concentratiepoorten en release-smoothing toe, beide standaard uit. De eerdere stabiele parameterknop blijft beschikbaar als expliciete fallback.
+- Debug toont de echte score, concentratie, activatie- en releasevoorwaarden en timers. Een ontbrekend, oud of onderbroken beeld kan geen geldig live contact opleveren. De renderloop controleert de actualiteit van het signaal ook zelf.
+- Een betrouwbare richting wordt circulair gesmoothd, met correcte 359°/0°-overgang. Een tijdelijk onduidelijke sector houdt de laatste betrouwbare richting maximaal één seconde vast; daarna blijft binaire interactie beschikbaar. De renderer interpoleert richtingsupdates, houdt de laatste renderpositie vast en vermijdt een plotselinge sprong naar nul.
+- Gevonden risico: de directionele triggerfactor werd buiten de envelope toegepast en kon bij −π/π abrupt van teken wisselen. Deze projectie wordt nu ontvouwen en geïnterpoleerd; ook confidence-afhankelijke projecties worden gesmoothd. Gewone niet-directionele triggers houden hun bestaande envelope en instelmogelijkheden.
+- Gevonden risico: een tijdelijk onzichtbare laag verloor zijn trailbuffer en moest die bij terugkeer opnieuw aanmaken. Bestaande lagen behouden nu hun buffer; de geschiedenis vervaagt op basis van de verstreken tijd, zodat oude sporen niet abrupt terugkomen. Verwijderde lagen en resolutiewijzigingen ruimen buffers nog steeds op. Touch/hold/release initialiseert geen particles, shaders of de animatiefase opnieuw. Debug telt shaderbuilds en textuurallocaties zodat resterende problemen gericht onderzocht kunnen worden.
+- Eén lang contact levert één touch-event en één release-event op. Debug registreert invoerbron, contactstatus, beide eventtellers, tijdstippen, ruwe/detector/render-richting, verwerkingstijd, frametime, actieve lagen en fouten. De gemeten softwaretijd loopt van detectie/invoer tot de CPU-renderaanroep; dit is **geen fysieke input-to-screen latency** en geen GPU-uitvoeringstijd.
+
+### Kalibratieworkflow
+
+- Runtimeparameters (drempels, smoothing, timers, rotatie/spiegelen en richtingssmoothing), visual-/triggerwijzigingen en tab-/vensterwissels verwijderen de baseline niet. Onderbrekingen resetten alleen het signaal, contact en pending timers. Bij hervatten wordt het oude frame overgeslagen en wordt op een nieuw camerasignaal gewacht. Een onderbroken nieuwe kalibratie bewaart de eerdere geslaagde baseline.
+- Wijzigingen van camera, resolutie, selectie, pixelthreshold, detectiemethode, kleurfilter of camera-exposure behouden de baseline, maar tonen **Herkalibratie aanbevolen**. Live detectie wacht op de expliciete keuze: opnieuw kalibreren of **Doorgaan met bestaande baseline**. Na doorgaan blijft zichtbaar dat de baseline afwijkt. Een latere gewone drempelwijziging vraagt deze keuze niet opnieuw.
+- Geslaagde kalibratie wordt automatisch opgeslagen in de bestaande V1-configuratie, inclusief tijdstip en fingerprint van camera, resolutie en beeldanalyse. Handmatig bewaren, herstellen en verwijderen blijven beschikbaar. Een afwijkend of oud profiel wordt nooit automatisch als passend aangemerkt; handmatig herstel vraagt dan om herkalibratie of expliciet doorgaan. Een incompatibele baseline wordt ook bij opnieuw bewaren niet stilzwijgend compatibel gemaakt.
+- Optioneel automatisch herstel geldt uitsluitend voor een compatibele opgeslagen kalibratie en start de webcam niet zonder gebruikersactie. Kalibratiekeuzes: 5, 10, 15 en 30 seconden en een eigen duur; 15 seconden blijft de standaard. Korter kan minder representatief zijn. Alleen de gebruiker kan beoordelen of een oudere, technisch passende baseline nog bij de fysieke lichtomstandigheden hoort.
+- Statussen: Camera niet beschikbaar, Niet gekalibreerd, Kalibratie bezig, Gekalibreerd, Bewaarde kalibratie actief en Herkalibratie aanbevolen. Datum en compatibiliteit staan bij de bediening.
+
+### Gerichte controles en resterende validatie
+
+Uitgevoerd met gesimuleerde camera, DOM, opslag en WebGL-testdubbel: `detection-check.mjs`, `detection-runtime-check.mjs`, `detection-workflow-check.mjs` en `trigger-render-check.mjs`. Ze controleren originele detector-/pixelpariteit, HSV/Combined, camera-constraints/reset, één touch/hold/release, circulaire richting, doorlopende animatiefase, behoud van compositie/instellingen, baselinekeuzes, autosave/herstel/verwijderen, 10/15/20/30 Hz zonder dubbele frames, verborgen preview en hergebruik van shaders/trailbuffers. JavaScript-syntax en de relevante HTML-id’s zijn gecontroleerd. De gesimuleerde 30 compositorframes bij 6 callbacks is een controle van de teller, **geen fysieke meting**.
+
+Nog zelf testen: begin met de bestaande werkende instellingen en vergelijk eerst 10 versus 20 Hz. Vergelijk daarna eventueel 30 Hz en een lagere cameraresolutie. Controleer één vinger, lang vasthouden, loslaten en een tabwissel. Pas pas daarna één smoothing-/timerparameter tegelijk aan; experimentele concentratiepoorten en afzonderlijke release-smoothing staan standaard uit. Vergelijk dezelfde triggerpreset in Manual en Live, met Debug open. De exacte oorzaak van 6 ontvangen FPS, de volledige fysieke triggerglitches, camerabetrouwbaarheid en zichtbare latency zijn nog niet op echte hardware vastgesteld. Er zijn geen fysieke resultaten toegevoegd.
+
+## Vervolgversie V2
+
+V2 is afzonderlijk beschikbaar op `experience/v2/`, met vier hoofdpanelen, beschermde presets, een ingerichte experience en optionele Live Plasma Energy. V1-bestanden en historische resultaten zijn behouden. Zie [V2-STATUS.md](V2-STATUS.md) voor de nieuwe bediening, werkelijk uitgevoerde controles en de resterende fysieke validatie.
+
+## Gedeelde camera-afstelling met V2
+
+Op expliciet vervolgverzoek delen V1 en V2 nu hun actieve camera-/detectieprofiel en passende kalibratie via `experience/shared/camera-profile.mjs`. De camera-controller is gemeenschappelijk en laat één actieve camera-eigenaar toe. Bij de eerste opening wordt de opgeslagen werkende V2-configuratie als bron gebruikt. V1 ondersteunt dezelfde bronresolutie als V2; visuele presets nemen geen oude camera-afstelling meer ongemerkt over. V1-visuals, audio en onderzoeksresultaten blijven behouden. Zie V2-STATUS.md voor gebruik en de uitgevoerde softwarecontroles.
+
+## Fullscreen en camera
+
+V1 deelt nu de presentatiemodule met V2. De canvas vult het scherm zonder de oude 32:9-letterbox. Fullscreen wordt op de hele pagina aangevraagd, zodat de interne camerabron beschikbaar blijft voor live detectie. Er wordt geen nieuwe camera gestart of kalibratie verwijderd; Escape herstelt de editor. Viewportvulling en doorgaande synthetische videoframes zijn gecontroleerd; native fullscreen en de echte plasmabol moeten in gewone Chrome bevestigd worden.

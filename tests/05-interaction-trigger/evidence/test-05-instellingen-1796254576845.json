@@ -1,0 +1,81 @@
+{
+  "test": "05",
+  "exportedAtMs": 1796254576845.1,
+  "settings": {
+    "active": true,
+    "frameReady": true,
+    "sensitivity": 90,
+    "brightnessThreshold": 220,
+    "parameterMode": "stable",
+    "activationThreshold": 1.95,
+    "releaseThreshold": 1.65,
+    "concentrationActivationGate": 1.17,
+    "concentrationReleaseGate": 0.9899999999999999,
+    "smoothingMs": 180,
+    "activationMs": 300,
+    "releaseMs": 200,
+    "calibrationMs": 15000,
+    "centerSettingPct": 16.422115300604244,
+    "roi": {
+      "x": 318.1566391248691,
+      "y": 171.171802054155,
+      "r": 108
+    },
+    "exclusion": {
+      "x": 320.2792971022926,
+      "y": 193.59477124183007,
+      "r": 17.735884524652583
+    },
+    "analysisWidth": 640,
+    "analysisHeight": 360,
+    "camera": {
+      "aspectRatio": 1.7777777777777777,
+      "deviceId": "30416c2f0b962c2d7a1177762232bc1e684312a84b5ababad14988456dc6cd73",
+      "frameRate": 30.000030517578125,
+      "groupId": "a01303eb51ae3f298736184386122e2a35d647b732242895dc647cd02b1da51f",
+      "height": 1080,
+      "resizeMode": "none",
+      "width": 1920
+    },
+    "cameraLabel": "Dell Webcam WB7022 (413c:c015)"
+  },
+  "calibration": {
+    "phase": "ready",
+    "baseline": {
+      "concentration": {
+        "mean": 6.048755279305043,
+        "deviation": 1.8550423154636926
+      },
+      "brightness": {
+        "mean": 2.9609257521677064,
+        "deviation": 0.19438612117774476
+      }
+    },
+    "startedAtAnalysisTimeMs": 24880,
+    "durationMs": 15000
+  },
+  "detection": {
+    "concentrationWeight": 0.8,
+    "brightnessWeight": 0.2,
+    "brightnessCap": 3,
+    "concentrationDeviationFloor": 2,
+    "brightnessDeviationFloor": 0.25,
+    "concentrationGateFactor": 0.6,
+    "hysteresisFactor": null,
+    "parameterMode": "stable",
+    "activationThreshold": 1.95,
+    "releaseThreshold": 1.65,
+    "concentrationActivationGate": 1.17,
+    "concentrationReleaseGate": 0.9899999999999999,
+    "calibrationMs": 15000,
+    "minimumCalibrationSamples": 20,
+    "minimumValidCalibrationFraction": 0.8,
+    "maximumSampleGapMs": 500,
+    "sectorRotationsDegrees": [
+      0,
+      22.5
+    ],
+    "sectorsPerGrid": 8,
+    "concentrationSelection": "maximum"
+  }
+}

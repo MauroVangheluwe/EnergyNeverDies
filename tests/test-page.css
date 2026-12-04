@@ -1,0 +1,76 @@
+/* Shared test-page components. Keep interaction styles in ../style.css. */
+.test-page{font-size:16px}
+.test-page header{padding:10px 24px;font-size:12px}
+.test-page main{max-width:1120px;padding:18px 24px 32px}
+.test-heading{margin-bottom:14px}
+.test-page .eyebrow{font-size:12px;margin:0 0 5px}
+.test-page h1{font-size:clamp(25px,3vw,36px);line-height:1.05;margin:0 0 7px}
+.test-page .intro{font-size:16px;margin:0;max-width:none}
+.test-page h2{font-size:17px;margin:0 0 12px;padding-bottom:6px;border-bottom-width:1px}
+.test-page h3{font:500 12px var(--mono);margin:0 0 6px}
+.test-page button,.test-page select{font-size:12px;padding:8px 11px}
+.test-page .toolbar{gap:8px;padding:8px 0;margin:0 0 12px}
+.test-page .status{font-size:12px}
+.experiment-previews{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px;margin:auto}
+.single-preview{max-width:640px;margin:auto}
+.test-page .preview .placeholder{font-size:13px}
+.test-page .actions{gap:8px;margin-top:8px;align-items:center}
+.test-page #message{font-size:12px;min-height:0;margin:6px 0}
+.test-page #message:empty,.test-page #saved:empty{display:none}
+.test-disclosure{border-top:1px solid var(--line);padding:10px 0;font-size:13px;color:var(--muted)}
+.test-disclosure summary{cursor:pointer;font:500 12px var(--mono);color:var(--ink)}
+.test-disclosure p{max-width:900px;margin:10px 0}
+.settings-content{margin:12px 0}
+.test-page label{font-size:12px;margin-bottom:6px}
+.test-results{margin:16px 0}
+.test-page .notes{gap:16px}
+.test-page textarea{font-size:15px;min-height:90px;padding:10px}
+.test-page #saved{font-size:12px;margin:8px 0}
+.evidence{margin-top:16px}
+.evidence figure{margin:0}
+.evidence img{display:block;width:100%;height:auto;border:1px solid var(--ink)}
+.evidence figcaption{font-size:12px;margin-top:6px}
+.test-page .footer{font-size:11px;margin-top:16px;padding-top:10px}
+.secondary-actions{display:inline-flex;gap:8px;margin-left:auto}
+@media(max-width:640px){
+ .test-page header{padding:10px 16px}
+ .test-page main{padding:16px}
+ .experiment-previews,.test-page .notes{grid-template-columns:1fr}
+ .secondary-actions{margin-left:0}
+}
+/* Shared navigation, title status, form growth and local evidence. */
+.test-navigation{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.test-heading{position:relative;padding-right:160px}
+.test-heading #status{position:absolute;right:0;top:17px;max-width:145px}
+.test-status{position:absolute;right:0;top:0;font:11px var(--mono)}
+.test-page textarea{overflow:hidden;resize:none}
+.test-page .toolbar select{max-width:min(360px,100%);min-width:120px}
+.test-page button.subtle{border-color:transparent;background:transparent;color:var(--muted);font-size:11px}
+.test-page button.subtle:hover:not(:disabled){background:var(--ink);color:white}
+.test-page .evidence-tools label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.test-page .evidence-tools input{font:12px var(--mono);max-width:100%}
+.evidence-gallery{margin-top:12px}
+.evidence-gallery video{display:block;width:100%;max-height:360px;background:#111}
+.evidence-gallery figcaption{display:flex;gap:8px;align-items:center}
+.evidence-gallery input[type=text]{min-width:0;width:100%;padding:7px;border:1px solid var(--line);font:12px var(--mono)}
+.evidence-tools~p{font-size:12px;margin:6px 0}
+@media(max-width:640px){.test-page header{align-items:flex-start}.test-navigation{gap:12px}.test-heading{padding-right:125px}.test-heading #status{max-width:120px}.test-page h1{font-size:25px}}
+
+.test-page .experiment-previews{max-width:720px}
+.test-page #status.done{color:var(--good)}
+@media(min-width:800px) and (max-height:800px){
+ .test-page main{padding-top:12px}
+ .test-heading{margin-bottom:10px}
+ .test-page h1{font-size:28px}
+ .test-page .intro{font-size:15px}
+ .test-page .experiment-previews{max-width:600px}
+ .test-page .single-preview{max-width:540px}
+ .test-page .toolbar{padding:6px 0;margin-bottom:8px}
+}
+/* Alleen de greep verplaatst bewijs; media en bijschriften blijven zelfstandig. */
+.test-page .evidence-drag-handle{padding:5px 8px;cursor:grab;color:var(--muted);border-color:var(--line);font-size:20px;line-height:1;touch-action:none;flex-shrink:0}
+.test-page .evidence-drag-handle:active{cursor:grabbing}
+.evidence-dragging{opacity:.5}
+.evidence-drop-marker{position:fixed;z-index:1000;background:var(--accent);pointer-events:none;box-shadow:0 0 0 2px white}
+.evidence-file{display:flex;align-items:center;min-height:90px;padding:14px;border:1px solid var(--line);font:13px var(--mono);overflow-wrap:anywhere;text-decoration:underline}
+.evidence-file:hover{color:var(--accent)}

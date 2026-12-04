@@ -1,0 +1,6 @@
+HERSTELD — VOLLEDIGE LOKALE KOPIE
+
+Alle 11 eerder ontbrekende bestanden zijn op 4 december 2026 hersteld.
+Alle SHA-256-hashes komen exact overeen met de oorspronkelijke bestanden.
+Zie LOCAL-RECOVERY.json voor details.
+De oorspronkelijke waarschuwing staat in submission-backup/oorspronkelijke-onvolledigheidsmelding.txt.

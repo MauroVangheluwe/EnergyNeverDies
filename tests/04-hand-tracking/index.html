@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Kopieer deze basis alleen bij een expliciet gevraagde nieuwe test.
+     Vervang testnummer, titel en vraag; verbind de experimentbediening met testspecifieke JS.
+     Behoud lege resultaatvelden en de standaardstatus 'Nog te testen'. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 — Hand Tracking</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="hand-tracking.css">
+</head>
+<body class="test-page" data-test-id="04" data-results-revision="physical-results-01">
+<header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">Test 04</span></p>
+    <select id="status" aria-label="Teststatus"><option>Nog te testen</option><option>Bezig</option><option selected>Getest</option></select>
+    <h1>Hand Tracking</h1>
+    <p class="intro">Kunnen we met de webcam herkennen wanneer iemand zijn hand of vinger bij de plasmabol houdt?</p>
+  </div>
+  <section class="experiment" aria-label="Interactief experiment">
+    <div class="toolbar">
+      <button id="camera-toggle" class="primary">Start camera</button><select id="camera" aria-label="Selecteer camera" disabled><option value="">Camera selecteren</option></select>
+      <span id="camera-status" class="status" role="status">Camera uit</span>
+    </div>
+    <p id="message" role="status"></p>
+    <div class="single-preview"><div class="preview" id="live-preview">
+      <span class="placeholder" id="placeholder">Start de camera om te beginnen.</span>
+      <canvas id="live" hidden aria-label="Webcambeeld met handlandmarks, vingertoppen en selectiecirkel"></canvas>
+    </div></div>
+    <video id="video" autoplay playsinline muted hidden></video>
+    <div class="hand-summary"><strong id="hand-status" role="status">Geen hand</strong><span class="mono small">Handen: <output id="hand-count">0</output> / 2</span><button id="capture" class="subtle" disabled>Screenshot ↓</button></div>
+    <p class="hand-hint">Sleep de cirkel rond de bol; versleep het vierkant om te schalen. Een vingertop binnen de cirkel betekent niet automatisch een fysieke aanraking.</p>
+  </section>
+  <section class="test-results" aria-labelledby="results-title">
+    <h2 id="results-title">Resultaten</h2>
+    <p class="hand-hint">Getest · deze techniek wordt voorlopig niet meegenomen in de uiteindelijke installatie.</p>
+    <div class="notes">
+      <div><label for="observations">Observaties</label><textarea id="observations">Mijn handen en vingers worden niet altijd goed herkend. De detectie hapert regelmatig en valt vaak weg wanneer ik de plasmabol aanraak. Ook wanneer ik de achterkant van de bol aanraak, wordt mijn hand meestal niet herkend.</textarea></div>
+      <div><label for="conclusion">Conclusie</label><textarea id="conclusion">Handtracking lijkt me niet betrouwbaar genoeg voor mijn installatie. De energiestralen zelf detecteren, zoals bij Test 03, werkt voorlopig beter. Ik ga daarom verder met die methode.</textarea></div>
+    </div>
+    <div class="actions">
+      <button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button>
+      <!-- Verbind opslaan en export met een unieke localStorage-sleutel per test.
+           Gebruik de bestaande opslag als basis en behoud eerdere resultaten. -->
+    </div>
+    <p id="saved" class="mono small muted" role="status"></p>
+    <div class="evidence"><h3>Visueel bewijsmateriaal</h3><div class="notes"><figure><a href="Screenshot 2026-12-02 at 23.32.44.png" target="_blank" rel="noopener"><img src="Screenshot 2026-12-02 at 23.32.44.png" alt="Vinger bij plasmabol: één hand herkend bij de onverlichte bol."></a><figcaption>Vinger bij plasmabol: één hand herkend bij de onverlichte bol.</figcaption></figure><figure><a href="Screenshot 2026-12-02 at 23.33.21.png" target="_blank" rel="noopener"><img src="Screenshot 2026-12-02 at 23.33.21.png" alt="Vinger bij plasmabol: één hand herkend bij de verlichte bol."></a><figcaption>Vinger bij plasmabol: één hand herkend bij de verlichte bol.</figcaption></figure><figure><a href="Screenshot 2026-12-02 at 23.34.15.png" target="_blank" rel="noopener"><img src="Screenshot 2026-12-02 at 23.34.15.png" alt="Geen hand herkend, terwijl vingers achter de bovenkant van de bol zichtbaar zijn."></a><figcaption>Geen hand herkend, terwijl vingers achter de bovenkant van de bol zichtbaar zijn.</figcaption></figure><figure><a href="Screenshot 2026-12-02 at 23.34.26.png" target="_blank" rel="noopener"><img src="Screenshot 2026-12-02 at 23.34.26.png" alt="Geen hand herkend, terwijl vingers voor de bol zichtbaar zijn."></a><figcaption>Geen hand herkend, terwijl vingers voor de bol zichtbaar zijn.</figcaption></figure></div></div>
+  </section>
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p>MediaPipe Hand Landmarker volgt maximaal twee handen. De vijf vingertoppen worden gemarkeerd. De oranje cirkel geeft alleen aan dat een vingertop binnen het selectiegebied in het camerabeeld valt; diepte en fysiek contact worden niet gemeten.</p>
+    <p>Library, WASM-bestanden en model staan lokaal. Camerabeelden worden in de browser verwerkt. Gebruik de lokale server op localhost.</p>
+  </details>
+  <footer class="footer">Energy Never Dies · Technical tests</footer>
+</main>
+<script type="module" src="hand-tracking.js"></script>
+</body>
+</html>

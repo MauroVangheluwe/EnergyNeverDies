@@ -1,0 +1,42 @@
+{
+  "kind": "Software-smokecheck, synthetische camera",
+  "state": {
+    "title": "V1 — Energy Never Dies",
+    "tabs": 10,
+    "status": "Breath + originele pre-analysis + aanvullende transientwaarden gereed.",
+    "message": ""
+  },
+  "camera": {
+    "active": true,
+    "values": "Score — · aan 1.95 / uit 1.65\nHelder 0.00% · concentratie —%\nRichting — · indicatieve sterkte —\nCamera 1920 × 1080 · gerapporteerd 20.0 FPS · ontvangen 20.3 FPS\nAnalyse 9.9 Hz\nNieuwe camera: kalibreer zonder aanraking."
+  },
+  "analysis": {
+    "original": {
+      "passageStart": 480,
+      "passageEnd": 528,
+      "points": 960,
+      "peaks": 50,
+      "onsets": 18,
+      "settings": {
+        "sensitivity": 2.6,
+        "smoothing": 0.98,
+        "peakThreshold": 0.168,
+        "onsetThreshold": 0.09,
+        "fftSize": 2048,
+        "hopSeconds": 0.05
+      }
+    },
+    "additional": {
+      "intervalSeconds": 0.025,
+      "fft": 2048,
+      "smoothing": 0,
+      "method": "positieve bandverandering en spectral flux; geen gevalideerde drumdetectie",
+      "passageStart": 480,
+      "passageEnd": 528,
+      "points": 1920,
+      "mean": 0.12815771850234872,
+      "max": 1.1778843986434682
+    }
+  },
+  "errors": []
+}

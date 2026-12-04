@@ -1,0 +1,54 @@
+{
+  "test": "05",
+  "exportedAtMs": 1796253454894.7,
+  "settings": {
+    "active": false,
+    "frameReady": false,
+    "sensitivity": 90,
+    "brightnessThreshold": 220,
+    "centerSettingPct": 20,
+    "smoothingMs": 180,
+    "activationMs": 200,
+    "releaseMs": 250,
+    "roi": {
+      "x": 320,
+      "y": 180,
+      "r": 108
+    },
+    "exclusion": {
+      "x": 320,
+      "y": 180,
+      "r": 21.6
+    },
+    "analysisWidth": null,
+    "analysisHeight": null,
+    "camera": null,
+    "cameraLabel": null
+  },
+  "calibration": {
+    "phase": "uncalibrated",
+    "baseline": null,
+    "startedAtAnalysisTimeMs": null
+  },
+  "detection": {
+    "concentrationWeight": 0.8,
+    "brightnessWeight": 0.2,
+    "brightnessCap": 3,
+    "concentrationDeviationFloor": 2,
+    "brightnessDeviationFloor": 0.25,
+    "concentrationGateFactor": 0.6,
+    "hysteresisFactor": 0.55,
+    "activationThreshold": 1.8535353535353534,
+    "releaseThreshold": 1.0194444444444444,
+    "calibrationMs": 5000,
+    "minimumCalibrationSamples": 20,
+    "minimumValidCalibrationFraction": 0.8,
+    "maximumSampleGapMs": 500,
+    "sectorRotationsDegrees": [
+      0,
+      22.5
+    ],
+    "sectorsPerGrid": 8,
+    "concentrationSelection": "maximum"
+  }
+}

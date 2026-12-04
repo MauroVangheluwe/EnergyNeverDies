@@ -1,0 +1,22 @@
+LET OP — ONVOLLEDIGE LOKALE KOPIE
+
+Deze zip is op verzoek onmiddellijk gemaakt zonder op iCloud te wachten.
+De onderstaande bestanden waren niet lokaal beschikbaar en ontbreken.
+Er zijn geen lege vervangingsbestanden of verzonnen bronbestanden toegevoegd.
+Sommige tests en geïntegreerde experiences kunnen hierdoor niet starten.
+De V3-configuratie staat wel in submission-backup/energy-never-dies-v3.json.
+
+ONTBREKENDE BESTANDEN
+- assets/fonts/font-1.woff2
+- assets/fonts/font-2.woff2
+- tests/experience/recorder.mjs
+- tests/07-background-removal/filters.mjs
+- tests/05-interaction-trigger/measurement-ui.js
+- tests/06-plasma-transformation/renderer.js
+- tests/06-plasma-transformation/index.html
+- tests/04-hand-tracking/hand-tracking.js
+- tests/04-hand-tracking/assets-manifest.json
+- tests/05-interaction-trigger/evidence/test-05-instellingen-1796254576845.json
+- tests/08-audio-analysis/evidence/chart-bar.png
+
+Maak na het voltooien van de iCloud-downloads een volledige projectzip.

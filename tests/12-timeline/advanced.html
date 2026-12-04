@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>12 — Timeline</title><link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../test-page.css"><link rel="stylesheet" href="../generative/generative.css"></head>
+<body class="test-page" data-test-id="12" data-storage-id="13"><header><a href="../../">← Alle tests</a><span>Energy Never Dies · Technical tests</span></header><main>
+<div class="test-heading"><p class="eyebrow"><span class="accent">Test 12</span></p><select id="status" aria-label="Teststatus"><option selected>Nog te testen</option><option>Bezig</option><option>Getest</option></select><h1>Timeline</h1><p class="intro">Hoe kan ik visuele scènes opbouwen op de tijdlijn van Breath?</p></div>
+<section class="experiment" aria-label="Generatief experiment"><div class="toolbar">
+<label class="inline-label">Visual <select id="visual-type"><option value="particles">Particles</option><option value="flows">Energy Flows</option><option value="organic">Organic Visuals</option></select></label>
+<label class="inline-label">Experiment <select id="experiment"></select></label><label class="inline-label">Kleur <input id="color" type="color"></label>
+<button id="fullscreen">Fullscreen</button><button id="reset">Reset</button><button id="screenshot" class="subtle">Screenshot ↓</button><span id="fps" class="mono small muted">— FPS</span></div>
+<div class="audio-toolbar toolbar">
+<label>Audio <input id="audio-file" type="file" accept=".mp3,.wav,audio/*"></label>
+<label>Analyse-JSON <input id="json-file" type="file" accept=".json,application/json"></label>
+<select id="audio-mode" aria-label="Analysemodus"><option value="realtime">Realtime</option><option value="pre">Pre-analysis JSON</option></select>
+<button id="play" class="primary">Play</button><button id="restart">Restart</button><output id="audio-time" class="mono small">0:00 / 11:12</output>
+<label>Volume <input id="volume" type="range" min="0" max="1" step=".01" value=".7"></label>
+</div><input id="seek" class="seek" type="range" min="0" max="672" step=".05" value="0" aria-label="Audiotijdlijn">
+<div id="stage" class="generative-stage"><canvas id="output" aria-label="Generatief energiebeeld"></canvas><div id="source-points" hidden></div></div>
+<p id="message" class="small muted" role="status"></p>
+<div id="visual-controls" class="visual-controls"></div><div class="actions"><button id="add-scene">Scène toevoegen</button><span id="scene-status" class="mono small"></span></div>
+<p id="timeline-empty" class="small muted">Voeg scènes toe. Overlappende tijden combineren visuals; overgang is de in- en uitfade in seconden. Elke scène bewaart de huidige visuele instellingen.</p>
+<div class="scene-head mono small" aria-hidden="true"><span>Scène</span><span>Start (s)</span><span>Einde (s)</span><span>Overgang (s)</span><span>Visual</span><span>Experiment</span></div><div id="scenes"></div></section>
+<details class="test-disclosure"><summary>Instellingen</summary><div class="toolbar"><label><input id="mirror" type="checkbox"> Horizontaal spiegelen</label><label><input id="symmetry" type="checkbox"> Symmetrisch</label><label><input id="edit-sources" type="checkbox"> Energiepunten verslepen</label><button id="add-source">Punt toevoegen</button><button id="remove-source" class="subtle">Laatste punt verwijderen</button></div><p class="small muted">Versleep de genummerde energiepunten in het beeld. Instellingen worden automatisch lokaal bewaard.</p></details>
+<details class="test-disclosure"><summary>Audiokoppelingen</summary><div class="mapping mapping-head mono small"><span>Audiowaarde</span><span>Parameter</span><span>Versterking</span><span>Smoothing (ms)</span></div><div id="mappings"></div><p class="small muted">Peak en onset geven bij de koppeling Puls één impuls per gedetecteerde gebeurtenis. Realtime gebruikt de Breath-instellingen van Test 08; JSON behoudt de geëxporteerde analyse.</p></details>
+<section class="test-results" aria-labelledby="results-title"><h2 id="results-title">Resultaten</h2><div class="notes"><div><label for="observations">Observaties</label><textarea id="observations"></textarea></div><div><label for="conclusion">Conclusie</label><textarea id="conclusion"></textarea></div></div><div class="actions"><button id="save">Bewaar resultaten</button><button id="export" class="subtle">Notities ↓</button></div><p id="saved" class="mono small muted" role="status"></p><div class="evidence"></div></section>
+<details class="test-disclosure"><summary>Technische details</summary><p>Gedeelde lokale Canvas-engine op 1920 × 1080. Fullscreen toont uitsluitend het beeld. Geen webcam of externe hardware nodig. Energiepunten, symmetrie en spiegelen ondersteunen later een ruimtelijke opstelling; twee projectieoutputs zijn nog niet geïmplementeerd.</p></details>
+<footer class="footer">Energy Never Dies · Technical tests</footer></main><script type="module" src="../generative/app.js"></script></body></html>
