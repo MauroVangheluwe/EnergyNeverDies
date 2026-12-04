@@ -191,3 +191,12 @@ Softwarecontrole: oorspronkelijke oranje overschrijving, handmatig blauw, behoud
 ### Publicatie van bovenstaande lokale correcties
 
 De gebruiker heeft na de kleurcorrectie expliciet opdracht gegeven om de lokale camera-previewcorrectie, V2-audiokoppelingdiagnostiek en V2-hoofdkleurcorrectie te pushen. De eerder vermelde wachtstatus is daarmee opgeheven voor deze wijzigingen. V2-softwarechecks, camera-workflowcheck, syntax, diff en publicatiekopie zijn vóór de push opnieuw gecontroleerd. Dit voegt geen fysieke onderzoeksresultaten toe.
+
+
+## Lokale V3-laageditor · expliciet gevraagde demonstratie-uitbreiding
+
+De gebruiker heeft na de codeanalyse expliciet gevraagd om V3 per laag eenvoudige visual- en audiobediening te geven. De tab Lagen toont één bestaande laag tegelijk, met visualtype, zichtbaarheid, hoofdkleur, opacity, intensiteit, grootte en snelheid. Eén audiobron kan één parameter beïnvloeden met instelbare invloed; oorspronkelijke mappings en volledig laagherstel blijven beschikbaar. Audiobronnen zijn frequentie-/analysewaarden, geen gescheiden instrumenttracks.
+
+De uitvoering zit uitsluitend in V3 en slaat renderoverrides op onder _v3.layerEdits binnen de bestaande V3-opslag. Brongegevens, Original, oudere presets, V1/V2 en onderzoeksresultaten worden niet overschreven. Bestaande Modulation, renderer, analyse en UI-cadans worden hergebruikt. Een handmatig aangepaste eigenschap krijgt alleen voor die eigenschap voorrang boven de bronkeyframes. Importvalidatie en named-preset/export-import zijn met softwarefixtures gecontroleerd; de bestaande V3-checks slagen. Geen visuele browservalidatie door een connectorfout, geen fysieke performanceclaim. Bedieningsuitleg en beperkingen staan in V3-STATUS.md. Publicatie wacht op expliciete toestemming.
+
+De gebruiker heeft de hierboven beschreven V3-laageditor vervolgens expliciet goedgekeurd voor push en GitHub Actions-publicatie. De eerdere lokale wachtstatus vervalt daarmee voor deze uitbreiding; bestaande online named presets blijven onder dezelfde opslagidentiteit bewaard.
