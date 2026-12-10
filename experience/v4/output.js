@@ -36,7 +36,7 @@ if (pair) {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('pairGo').style.display = 'grid'; });
   addEventListener('pagehide', () => pair.close());
 }
-window.__env4 = { get renderer() { return renderer; }, get settings() { return settings; }, get pair() { return pair; } }; // voor diagnose in de console
+window.__env4 = { get renderer() { return renderer; }, get settings() { return settings; }, get pair() { return pair; }, get trails() { return trails; } }; // voor diagnose in de console
 
 // ---------- Audio ----------
 audio.volume = settings.volume;
@@ -178,7 +178,7 @@ function frame(now) {
     const L = settings.layers;
     if (pair) canvas.style.width = layout.mode === 'continuous' ? '200vw' : '100vw'; // continuous: rechterhelft gaat naar B
     // Telefoonsporen tekenen en doorgeven (alleen zolang er iets zichtbaar is).
-    const trailsShown = settings.phones?.enabled && trails.draw(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9), v.time);
+    const trailsShown = settings.phones?.enabled && trails.draw(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9), v.time, dt);
     if (trailsShown) renderer.setTrails(trails.canvas);
     renderer.render({
       time: v.time, fade: s.fade, brightness: v.brightness * pulse,

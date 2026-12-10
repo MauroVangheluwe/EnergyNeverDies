@@ -33,13 +33,15 @@ const link = new PhoneLink((sub, data) => {
 function updateStatus() {
   const live = link.online && Date.now() - aliveAt < 10000;
   $('status').classList.toggle('live', live);
-  $('status').textContent = live ? 'De installatie ziet je' : link.online ? 'Wachten op de installatie…' : 'Verbinden…';
+  $('status').textContent = live ? 'De installatie ziet je' : link.online ? 'Wachten op de installatie…' : link.wasOnline ? 'Verbinding even weg, teken gerust verder' : 'Verbinden…';
 }
 setInterval(updateStatus, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { link.wake(); trySend(); } });
+addEventListener('online', () => link.wake());
 
 // ---------- Tekenen ----------
 const pad = $('pad'), ctx = pad.getContext('2d');
-let W = 0, H = 0, dpr = 1, stroke = 0, buffer = [], last = null, drawing = false;
+let W = 0, H = 0, dpr = 1, stroke = 0, buffer = [], last = null, drawing = false, strokeStart = 0;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2); W = pad.clientWidth; H = pad.clientHeight;
   pad.width = W * dpr; pad.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -62,14 +64,14 @@ function line(a, b) {
 
 const point = e => ({ x: e.clientX, y: e.clientY });
 pad.addEventListener('pointerdown', e => {
-  pad.setPointerCapture(e.pointerId); drawing = true; stroke++; last = point(e);
-  buffer.push([+(last.x / W).toFixed(3), +(last.y / H).toFixed(3)]); $('hint').classList.add('gone');
+  pad.setPointerCapture(e.pointerId); drawing = true; stroke++; last = point(e); strokeStart = e.timeStamp;
+  buffer.push([+(last.x / W).toFixed(3), +(last.y / H).toFixed(3), 0]); $('hint').classList.add('gone');
 });
 pad.addEventListener('pointermove', e => {
   if (!drawing) return;
   for (const ev of e.getCoalescedEvents?.() || [e]) {
     const p = point(ev); if (Math.hypot(p.x - last.x, p.y - last.y) < 2) continue;
-    line(last, p); last = p; buffer.push([+(p.x / W).toFixed(3), +(p.y / H).toFixed(3)]);
+    line(last, p); last = p; buffer.push([+(p.x / W).toFixed(3), +(p.y / H).toFixed(3), Math.round(ev.timeStamp - strokeStart)]); // tijd per punt: vloeiend afspelen op de muur
   }
 });
 const end = () => { if (!drawing) return; drawing = false; flush(true); };

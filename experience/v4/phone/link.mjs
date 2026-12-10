@@ -3,19 +3,20 @@
 // Er gaat nooit iets persoonlijks over deze lijn: alleen tekenpunten, een kleur en anonieme antwoorden.
 import mqtt from './vendor/mqtt.esm.js';
 
-// Meerdere gratis diensten: de telefoon gebruikt de eerste die werkt, de Mac luistert naar allemaal.
+// Meerdere gratis diensten. Telefoon én Mac verbinden met alle diensten tegelijk en sturen over elke werkende
+// verbinding: zo vinden ze elkaar altijd, ook als een netwerk sommige diensten blokkeert. De Mac negeert dubbels.
 export const BROKERS = [
-  'wss://broker.hivemq.com:8884/mqtt',
   'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
   'wss://test.mosquitto.org:8081'
 ];
 // Onderwerp: lang en willekeurig zodat andere gebruikers van de dienst er niet toevallig op uitkomen.
 export const TOPIC = 'energyneverdies/transfo-2026/k7q4x9';
 
-/** Brokerlijst; voor tests te vervangen met ?broker=ws://127.0.0.1:8888 in het adres. */
+/** Brokerlijst; voor tests te vervangen met ?broker=ws://127.0.0.1:8888 (of meerdere, met komma's) in het adres. */
 export function brokers() {
   const b = new URLSearchParams(location.search).get('broker');
-  return b ? [b] : BROKERS;
+  return b ? b.split(',') : BROKERS;
 }
 
 const options = () => ({
@@ -23,23 +24,26 @@ const options = () => ({
   keepalive: 20, reconnectPeriod: 3000, connectTimeout: 8000, clean: true, protocolVersion: 4
 });
 
-/** Telefoon: één verbinding, met de volgende dienst als de huidige niet lukt. */
+/** Telefoon: verbindt met alle diensten; mqtt.js verbindt elke verbinding zelf opnieuw (elke 3 s). */
 export class PhoneLink {
   constructor(onMessage, onState) {
-    this.onMessage = onMessage; this.onState = onState; this.list = brokers(); this.i = 0; this.client = null;
-    this.connect();
+    this.onMessage = onMessage; this.onState = onState; this.clients = [];
+    for (const url of brokers()) {
+      const c = mqtt.connect(url, options()); c.url = url;
+      c.on('connect', () => { this.wasOnline = true; c.subscribe([`${TOPIC}/alive`, `${TOPIC}/ack/#`]); this.onState?.('online'); });
+      c.on('close', () => this.onState?.(this.online ? 'online' : 'offline'));
+      c.on('message', (topic, buf) => { try { this.onMessage?.(topic.slice(TOPIC.length + 1), JSON.parse(buf.toString())); } catch {} });
+      this.clients.push(c);
+    }
   }
-  connect() {
-    const url = this.list[this.i % this.list.length];
-    const c = this.client = mqtt.connect(url, options());
-    let ok = false;
-    const giveUp = setTimeout(() => { if (!ok) { c.end(true); this.i++; this.connect(); } }, 9000);
-    c.on('connect', () => { ok = true; clearTimeout(giveUp); c.subscribe([`${TOPIC}/alive`, `${TOPIC}/ack/#`]); this.onState?.('online'); });
-    c.on('close', () => this.onState?.('offline'));
-    c.on('message', (topic, buf) => { try { this.onMessage?.(topic.slice(TOPIC.length + 1), JSON.parse(buf.toString())); } catch {} });
+  /** Terug in beeld na vergrendelen of wisselen van app: meteen opnieuw verbinden waar nodig. */
+  wake() { this.clients.forEach(c => { if (!c.connected) c.reconnect(); }); }
+  get online() { return this.clients.some(c => c.connected); }
+  send(sub, data, qos = 0) {
+    const msg = JSON.stringify(data); let sent = false;
+    for (const c of this.clients) if (c.connected) { c.publish(`${TOPIC}/${sub}`, msg, { qos }); sent = true; }
+    return sent;
   }
-  get online() { return !!this.client?.connected; }
-  send(sub, data, qos = 0) { if (this.online) this.client.publish(`${TOPIC}/${sub}`, JSON.stringify(data), { qos }); return this.online; }
 }
 
 /** Installatie: luistert naar alle diensten tegelijk; antwoorden gaan terug via de dienst waarop het bericht binnenkwam. */

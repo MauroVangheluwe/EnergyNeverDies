@@ -77,7 +77,7 @@ $('pc-reset').onclick = () => { if (!confirm('Kleuren per deel terugzetten naar 
 buildParts();
 
 // ---------- Telefoons ----------
-const PHONE_URL = 'https://maurovangheluwe.github.io/EnergyNeverDies/experience/v4/phone/';
+const PHONE_URL = 'https://maurovangheluwe.github.io/EnergyNeverDies-Installation/experience/v4/phone/';
 const phoneUrl = () => localStorage.getItem('env4-phone-url') || PHONE_URL;
 function qrSvg(text, size = 220) {
   const q = qrcode(0, 'M'); q.addData(text); q.make();

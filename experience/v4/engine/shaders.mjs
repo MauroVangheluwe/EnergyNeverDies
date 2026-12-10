@@ -110,7 +110,8 @@ void main(){
  // De bestaande lagen kleuren in de kleur van de bezoeker (geen lijn erbovenop).
  if(trl>.002){
   vec3 tc=tr/trl;float m=smoothstep(0.,.7,trl);
-  col=screen(col,tc*m*(.07+.85*amb+.9*flw+.7*ele));
+  col=screen(col,tc*m*(.05+.7*amb+.75*flw+.6*ele));
+  col=screen(col,tr*.42);                     // een zweem eigen licht, zodat de partikels zichtbaar zijn
  }
  vec3 spark=mix(uYellow,uWhite,clamp(sp.g/(sp.r+.001),0.,1.)*uHuman);
  col+=spark*sp.r*uSparksW*.9;
