@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#04060f">
+  <title>Energy Never Dies</title>
+  <link rel="stylesheet" href="./phone.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- 1 · Welkom -->
+  <section id="intro" class="screen active">
+    <p class="eyebrow">Energy Never Dies</p>
+    <h1>Laat je energie<br>door het veld gaan.</h1>
+    <p class="lead">Teken met je vinger op je scherm. Je lichtspoor verschijnt op de muur, waar je het tekent.</p>
+    <p class="label">Kies je kleur</p>
+    <div class="swatches" id="swatches" role="radiogroup" aria-label="Kleur"></div>
+    <button id="begin" class="primary">Begin</button>
+    <p class="fine">Anoniem. Er wordt niets over jou bewaard.</p>
+  </section>
+
+  <!-- 2 · Tekenen -->
+  <section id="draw" class="screen">
+    <canvas id="pad" aria-label="Tekenvlak: sleep met je vinger"></canvas>
+    <div class="draw-top"><span id="status" class="status">Verbinden…</span></div>
+    <p class="hint" id="hint">Sleep met je vinger</p>
+    <div class="draw-bottom"><button id="done" class="ghost">Klaar</button></div>
+  </section>
+
+  <!-- 3 · Vragen -->
+  <section id="ask" class="screen scroll">
+    <p class="eyebrow">Nog even</p>
+    <h2>Een paar korte vragen</h2>
+    <p class="lead">Ze helpen mij om de installatie beter te maken. Tik gewoon wat past; overslaan mag ook.</p>
+    <form id="form" novalidate></form>
+    <button id="send" class="primary">Verstuur</button>
+  </section>
+
+  <!-- 4 · Bedankt -->
+  <section id="thanks" class="screen">
+    <p class="eyebrow">Bedankt</p>
+    <h1>Je energie<br>blijft hier.</h1>
+    <p class="lead" id="sent">Je antwoorden worden verstuurd…</p>
+    <button id="again" class="ghost">Nog eens tekenen</button>
+  </section>
+
+  <script type="module" src="./phone.js"></script>
+</body>
+</html>

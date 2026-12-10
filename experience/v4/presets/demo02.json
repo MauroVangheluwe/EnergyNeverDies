@@ -1,0 +1,1450 @@
+{
+  "kind": "energy-experience-v3-bundle",
+  "schemaVersion": 1,
+  "name": "Demo2",
+  "config": {
+    "schemaVersion": 1,
+    "kind": "energy-experience-v1",
+    "name": "Energy Contrast · V1",
+    "layers": [
+      {
+        "id": "db12a10a-0f17-4625-b036-1829056128c5",
+        "name": "Ambient Energy",
+        "type": "field",
+        "phaseOffset": 0,
+        "visible": true,
+        "color": "#1345CF",
+        "colors": [
+          "#1345CF",
+          "#FF4A1C",
+          "#FFD52B"
+        ],
+        "colorMode": "fixed",
+        "opacity": 0.4,
+        "intensity": 0.9,
+        "speed": 0.4,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Normal",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [
+          {
+            "id": "84bbc972-8cde-4d85-b838-6d9ed204dd44",
+            "enabled": true,
+            "source": "amplitude",
+            "target": "intensity",
+            "gain": 2,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.35,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "5b99c7e2-b31e-456e-bb04-320abf3acc53",
+            "enabled": true,
+            "source": "bass",
+            "target": "size",
+            "gain": 2,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.2,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 0,
+        "glow": 0.35,
+        "trails": 0,
+        "localized": false,
+        "triggers": [
+          {
+            "id": "290421f5-f604-4034-b510-630c85ac0273",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "f21fc376-be4a-479c-85bc-0c7ef0e6271a",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "0102dd8b-b700-423d-bc53-3ab1fb26e636",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "c0d0cd0a-2ba8-476f-92f4-c1bbdd7c3ce0",
+            "time": 0,
+            "param": "opacity",
+            "value": 0.35
+          },
+          {
+            "id": "c43f2b4f-6e37-442c-8e9d-1a1c5ad0eb17",
+            "time": 30,
+            "param": "opacity",
+            "value": 0.4
+          },
+          {
+            "id": "36b12063-e027-48d9-9e76-b5d7afc3f8c7",
+            "time": 210,
+            "param": "opacity",
+            "value": 0.27999999999999997
+          },
+          {
+            "id": "4ddab717-c29b-49d7-916b-5a119df5c8e1",
+            "time": 470,
+            "param": "opacity",
+            "value": 0.4
+          },
+          {
+            "id": "108d632c-0e05-46dd-974e-81c5bf3b3255",
+            "time": 630,
+            "param": "opacity",
+            "value": 0.2
+          },
+          {
+            "id": "6735804c-3e50-4ae3-a238-c04541231bec",
+            "time": 672,
+            "param": "opacity",
+            "value": 0.35
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      },
+      {
+        "id": "ecfb737f-e62e-49f4-9909-d3f33a3b069c",
+        "name": "Organic Energy",
+        "type": "living",
+        "phaseOffset": 7.37,
+        "visible": true,
+        "color": "#FF4A1C",
+        "colors": [
+          "#FF4A1C",
+          "#FFD52B",
+          "#1345CF"
+        ],
+        "colorMode": "fixed",
+        "opacity": 0.36,
+        "intensity": 0.9,
+        "speed": 0.45,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Screen",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [
+          {
+            "id": "c0a3be93-c01f-4841-b4f5-b92ce5613b15",
+            "enabled": true,
+            "source": "bass",
+            "target": "size",
+            "gain": 3,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.5,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "f78d0f43-783a-40dc-8b1c-b8f4430d3aaa",
+            "enabled": true,
+            "source": "mid",
+            "target": "deformation",
+            "gain": 3,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.4,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 19,
+        "glow": 0.35,
+        "trails": 0,
+        "localized": false,
+        "triggers": [
+          {
+            "id": "727daa58-74f8-4153-be1f-96afbc1c73ab",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "e015a132-86fa-47f2-86f1-b5d2148222d9",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "709d8715-af75-4af7-bfb2-5eac053c7c49",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "3cfedc19-156f-4fec-a93f-d9388257aca5",
+            "time": 0,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "4f09a806-f460-4d13-8d03-9da5c4e1a387",
+            "time": 48,
+            "param": "opacity",
+            "value": 0.36
+          },
+          {
+            "id": "586c86f3-5ebc-4a95-823a-c52fd0dc2fe6",
+            "time": 230,
+            "param": "opacity",
+            "value": 0.15
+          },
+          {
+            "id": "8f42ee9d-901a-40e4-bfec-fb58ef27b6cf",
+            "time": 480,
+            "param": "opacity",
+            "value": 0.36
+          },
+          {
+            "id": "ccd2196d-4f13-43f9-b74f-82d960027a3a",
+            "time": 630,
+            "param": "opacity",
+            "value": 0.18
+          },
+          {
+            "id": "c7c526b5-a9cc-4b74-a50b-4ba9e8667364",
+            "time": 672,
+            "param": "opacity",
+            "value": 0
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      },
+      {
+        "id": "bc8a9fb0-5ad8-43f5-bcdf-56a4c775d2df",
+        "name": "Moving Energy",
+        "type": "particles",
+        "phaseOffset": 14.74,
+        "visible": true,
+        "color": "#FFD52B",
+        "colors": [
+          "#FFD52B",
+          "#1345CF",
+          "#FF4A1C"
+        ],
+        "colorMode": "fixed",
+        "opacity": 0.55,
+        "intensity": 0.9,
+        "speed": 0.9,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Screen",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [
+          {
+            "id": "7a6b70a5-6cb7-47ca-a97d-46e8627f43eb",
+            "enabled": true,
+            "source": "mid",
+            "target": "speed",
+            "gain": 5,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.7,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "c22ed020-5734-44e0-85e0-8cb6930a2b75",
+            "enabled": true,
+            "source": "spectralFlux",
+            "target": "density",
+            "gain": 12,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.7,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 38,
+        "glow": 0.35,
+        "trails": 0.85,
+        "localized": false,
+        "triggers": [
+          {
+            "id": "68043f4b-e0ad-4053-8b12-a6b9ce056e5b",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "378da8f8-1ae3-47fe-a858-f47d1928b177",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "addf8e03-9013-4e88-aa83-90b00034af48",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "bc8b2955-9a63-4e79-b411-449bba547f50",
+            "time": 0,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "d2a4cb37-156a-4f93-91a9-20aaf8fcac92",
+            "time": 66,
+            "param": "opacity",
+            "value": 0.55
+          },
+          {
+            "id": "247187bf-3ca6-4585-a3d1-b303e3f99b84",
+            "time": 250,
+            "param": "opacity",
+            "value": 0.385
+          },
+          {
+            "id": "ab215c44-bf33-4801-81fb-77fd54d2a50d",
+            "time": 490,
+            "param": "opacity",
+            "value": 0.55
+          },
+          {
+            "id": "522f425c-667d-4667-b6ad-8e0a561e6b80",
+            "time": 630,
+            "param": "opacity",
+            "value": 0.275
+          },
+          {
+            "id": "428a8fad-1248-4ce8-9d4b-652980c58474",
+            "time": 672,
+            "param": "opacity",
+            "value": 0
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      },
+      {
+        "id": "8cc514ec-f3d9-413a-bc82-97528597713e",
+        "name": "Electric Energy",
+        "type": "filaments",
+        "phaseOffset": 22.11,
+        "visible": true,
+        "color": "#1345CF",
+        "colors": [
+          "#1345CF",
+          "#FF4A1C",
+          "#FFD52B"
+        ],
+        "colorMode": "fixed",
+        "opacity": 0.18,
+        "intensity": 0.9,
+        "speed": 1.1,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Screen",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [
+          {
+            "id": "94e521e5-5b7b-41c8-b0d4-2180f8258189",
+            "enabled": true,
+            "source": "rhythm",
+            "target": "opacity",
+            "gain": 1,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.45,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "2a669fee-6339-4713-a021-43242bf8cc39",
+            "enabled": true,
+            "source": "onset",
+            "target": "branch",
+            "gain": 7,
+            "smoothing": 120,
+            "min": 0,
+            "max": 1,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "34708429-f850-4dd5-a169-b92e5d049166",
+            "enabled": true,
+            "source": "treble",
+            "target": "deformation",
+            "gain": 180,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.5,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 57,
+        "glow": 0.35,
+        "trails": 0,
+        "localized": false,
+        "triggers": [
+          {
+            "id": "7f618e25-58ca-4c94-9278-c96c1298e3a3",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "be72e726-59a9-46bb-bf2a-5066ce726fd2",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "44dbd098-1559-42e8-bfe0-a2466fe9c069",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "5d5f9f3e-35d5-4e44-8d09-5d746c9a7da1",
+            "time": 0,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "d18885f9-4442-4d6e-b2b9-d7bc8c0aadea",
+            "time": 84,
+            "param": "opacity",
+            "value": 0.18
+          },
+          {
+            "id": "a71b49b7-2b52-4f81-8218-771ce94c9d45",
+            "time": 270,
+            "param": "opacity",
+            "value": 0.15
+          },
+          {
+            "id": "3e5d5ab5-c008-4432-8d46-5ef9e5af0f7e",
+            "time": 500,
+            "param": "opacity",
+            "value": 0.18
+          },
+          {
+            "id": "36411dd0-e8ae-4d1a-a998-5a6f4ca0e0f6",
+            "time": 630,
+            "param": "opacity",
+            "value": 0.09
+          },
+          {
+            "id": "73219571-4a0a-4546-882f-dee23372708d",
+            "time": 672,
+            "param": "opacity",
+            "value": 0
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      },
+      {
+        "id": "7aa9893e-592b-43eb-8b31-4fff6e6a353c",
+        "name": "Energy Transformation",
+        "type": "transform",
+        "phaseOffset": 29.48,
+        "visible": true,
+        "color": "#FF4A1C",
+        "colors": [
+          "#FF4A1C",
+          "#FFD52B",
+          "#1345CF"
+        ],
+        "colorMode": "evolve",
+        "opacity": 0.38,
+        "intensity": 0.9,
+        "speed": 0.65,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Screen",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [
+          {
+            "id": "da30d4d8-7365-4bdd-bee4-f989e884c90a",
+            "enabled": true,
+            "source": "spectralFlux",
+            "target": "evolution",
+            "gain": 12,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.5,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          },
+          {
+            "id": "59119f8c-21c9-4c8c-ac43-9307b54f6e52",
+            "enabled": true,
+            "source": "mid",
+            "target": "opacity",
+            "gain": 4,
+            "smoothing": 120,
+            "min": 0,
+            "max": 0.3,
+            "threshold": 0,
+            "invert": false,
+            "attack": 90,
+            "release": 450
+          }
+        ],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 76,
+        "glow": 0.35,
+        "trails": 0,
+        "localized": false,
+        "triggers": [
+          {
+            "id": "dde3d3ce-a4e1-4c80-a1fa-e37fee6ec712",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "b71c4650-62c8-4a5b-a648-f53e13018937",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "ba6f850a-ec04-4671-8290-c92c0f2dc2a7",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "8224c3ea-cd83-4f68-8ed0-e0ed1fe9e848",
+            "time": 0,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "80bd6f85-1ae4-4577-a4e4-af7c5c92cca2",
+            "time": 102,
+            "param": "opacity",
+            "value": 0.38
+          },
+          {
+            "id": "2e77348a-ef2f-4ea1-96f9-e801a421c45c",
+            "time": 290,
+            "param": "opacity",
+            "value": 0.26599999999999996
+          },
+          {
+            "id": "739c446a-9b0b-44b3-be1f-19e29b009179",
+            "time": 510,
+            "param": "opacity",
+            "value": 0.38
+          },
+          {
+            "id": "763b6c83-31f3-4f26-bc54-cef18530f6d3",
+            "time": 630,
+            "param": "opacity",
+            "value": 0.19
+          },
+          {
+            "id": "738c4251-a3c5-4fca-9393-9a284f388671",
+            "time": 672,
+            "param": "opacity",
+            "value": 0
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      },
+      {
+        "id": "2d9b60dc-a88b-4a1b-bd09-0584fb7720a2",
+        "name": "Human Energy",
+        "type": "glow",
+        "phaseOffset": 36.85,
+        "visible": true,
+        "color": "#FFD52B",
+        "colors": [
+          "#FFD52B",
+          "#1345CF",
+          "#FF4A1C"
+        ],
+        "colorMode": "fixed",
+        "opacity": 0,
+        "intensity": 0.9,
+        "speed": 0.6,
+        "size": 1,
+        "spread": 1,
+        "density": 0.7,
+        "turbulence": 0.6,
+        "deformation": 0.35,
+        "direction": 0,
+        "blend": "Screen",
+        "reaction": "none",
+        "interactionStrength": 0.75,
+        "attack": 400,
+        "release": 1800,
+        "evolution": 0.5,
+        "presenceBase": 0.12,
+        "mappings": [],
+        "x": 0,
+        "y": 0,
+        "scale": 1,
+        "rotation": 95,
+        "glow": 0.35,
+        "trails": 0,
+        "localized": true,
+        "triggers": [
+          {
+            "id": "082a5f2b-aad6-41e5-81a0-7afa92476693",
+            "enabled": true,
+            "event": "hold",
+            "target": "deformation",
+            "amount": 0.8,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "c9f69589-f28d-4bd7-8ff0-61b1735a967e",
+            "enabled": true,
+            "event": "hold",
+            "target": "evolution",
+            "amount": 0.4,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          },
+          {
+            "id": "3fcafe64-aef0-4d93-9489-1bdb1cc1e265",
+            "enabled": true,
+            "event": "hold",
+            "target": "color",
+            "amount": 0.65,
+            "min": -2,
+            "max": 2,
+            "attack": 300,
+            "hold": 150,
+            "release": 1500,
+            "decay": 900,
+            "smoothing": 100,
+            "directional": false,
+            "score": false,
+            "color": "#FF4A1C"
+          }
+        ],
+        "keyframes": [
+          {
+            "id": "9e669759-f5e8-4bf9-8ff5-d98b35533de9",
+            "time": 0,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "be04c4b1-2400-4106-83c8-502a731b6adb",
+            "time": 120,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "fd7aaf1e-1327-4c81-bf7c-c6b52c83befb",
+            "time": 310,
+            "param": "opacity",
+            "value": 0.15
+          },
+          {
+            "id": "ee4f63f6-c5c3-4da3-9801-ea0a1fc1f3cd",
+            "time": 520,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "de4b51e8-4df4-461f-bc11-00adb9b5215d",
+            "time": 630,
+            "param": "opacity",
+            "value": 0
+          },
+          {
+            "id": "16d3e3d9-773f-41f5-b8ca-2074d05b03a3",
+            "time": 672,
+            "param": "opacity",
+            "value": 0
+          }
+        ],
+        "audio": true,
+        "timeline": true,
+        "interaction": true
+      }
+    ],
+    "quality": "high",
+    "fps": 60,
+    "autoQuality": false,
+    "input": "manual",
+    "directional": false,
+    "projection": "mirrored",
+    "loop": true,
+    "loopStart": 0,
+    "loopEnd": 672,
+    "palette": "Energy Contrast",
+    "palettes": {
+      "Energy Contrast": [
+        "#1345CF",
+        "#FF4A1C",
+        "#FFD52B"
+      ],
+      "Thermal Energy": [
+        "#FF4A1C",
+        "#A51E1E",
+        "#FFD52B"
+      ],
+      "Electrical Energy": [
+        "#1345CF",
+        "#62DFFF",
+        "#FF4A1C"
+      ],
+      "Energy Transformation": [
+        "#1345CF",
+        "#FF4A1C",
+        "#FFD52B",
+        "#FFFFFF"
+      ],
+      "Monochrome": [
+        "#FF4A1C",
+        "#FF4A1C",
+        "#FF4A1C"
+      ]
+    },
+    "triggerPreset": "Energy Transformation",
+    "triggerIntensity": 1,
+    "volume": 1,
+    "audioMode": "pre",
+    "rhythm": {
+      "gain": 1.5,
+      "threshold": 0.1,
+      "cooldown": 140
+    },
+    "detection": {
+      "activationThreshold": 3.6725828029979986,
+      "releaseThreshold": 3.006567177265203,
+      "smoothingMs": 180,
+      "activationMs": 300,
+      "releaseMs": 200,
+      "calibrationMs": 15000,
+      "threshold": 220,
+      "sensitivity": 90,
+      "roi": {
+        "x": 332.8493894254839,
+        "y": 187.91218377399247,
+        "r": 77.70810214133944
+      },
+      "exclusion": {
+        "x": 336.6421274038462,
+        "y": 202.27335164835165,
+        "r": 14.858257892259193
+      },
+      "rotation": 0,
+      "mirror": false,
+      "directionSmoothing": 250,
+      "showROI": true,
+      "excludeCenter": false,
+      "softEdge": true,
+      "filterThreshold": 120,
+      "feather": 0.08,
+      "autoRestoreBaseline": true,
+      "mode": "brightness",
+      "colorFilter": {
+        "hueStart": 200,
+        "hueEnd": 350,
+        "saturationMin": 0.3,
+        "brightnessMin": 0.25
+      },
+      "cameraSettings": {}
+    },
+    "manualBaseline": {
+      "baseline": {
+        "concentration": {
+          "mean": 5.555345293848888,
+          "deviation": 1.5715058821263455
+        },
+        "brightness": {
+          "mean": 4.54335895352803,
+          "deviation": 0.2801991685135918
+        }
+      },
+      "pipeline": "{\"filter\":{\"mode\":\"brightness\",\"threshold\":220,\"hueStart\":200,\"hueEnd\":350,\"saturationMin\":0.3,\"brightnessMin\":0.25},\"roi\":{\"x\":332.8493894254839,\"y\":187.91218377399247,\"r\":77.70810214133944},\"exclusion\":{\"x\":336.6421274038462,\"y\":202.27335164835165,\"r\":14.858257892259193},\"camera\":{},\"deviceId\":\"94c4f4c20299c81f02f8363d564d0c659cd38dc491a3f9db1c990699fad9c276\",\"sourceWidth\":1920,\"sourceHeight\":1080,\"width\":640,\"height\":360}",
+      "cameraId": "94c4f4c20299c81f02f8363d564d0c659cd38dc491a3f9db1c990699fad9c276",
+      "roi": {
+        "x": 332.8493894254839,
+        "y": 187.91218377399247,
+        "r": 77.70810214133944
+      },
+      "exclusion": {
+        "x": 336.6421274038462,
+        "y": 202.27335164835165,
+        "r": 14.858257892259193
+      },
+      "threshold": 220,
+      "width": 640,
+      "height": 360,
+      "calibratedAt": "2026-12-04T15:24:27.907Z",
+      "savedAt": "2026-12-04T15:24:27.907Z"
+    },
+    "cameraBeforeShared": {
+      "detection": {
+        "activationThreshold": 1.95,
+        "releaseThreshold": 1.65,
+        "smoothingMs": 180,
+        "activationMs": 300,
+        "releaseMs": 200,
+        "calibrationMs": 15000,
+        "threshold": 220,
+        "sensitivity": 90,
+        "roi": {
+          "x": 320,
+          "y": 180,
+          "r": 108
+        },
+        "exclusion": {
+          "x": 320,
+          "y": 180,
+          "r": 20
+        },
+        "rotation": 0,
+        "mirror": false,
+        "directionSmoothing": 250,
+        "showROI": true,
+        "excludeCenter": false,
+        "softEdge": true,
+        "filterThreshold": 120,
+        "feather": 0.08
+      },
+      "manualBaseline": null
+    },
+    "sharedCameraDevice": null,
+    "_v3": {
+      "controls": {
+        "brightness": 1.85,
+        "intensity": 2,
+        "speed": 0.85,
+        "colors": {
+          "#FFD52B": "#29ff2c"
+        },
+        "interaction": 2,
+        "attack": 3,
+        "release": 0.25,
+        "previews": 2
+      },
+      "triggerChoice": "Energy Transformation",
+      "originalTriggers": [
+        {
+          "id": "db12a10a-0f17-4625-b036-1829056128c5",
+          "triggers": [
+            {
+              "id": "57196798-4b13-41d8-93ae-09d080134670",
+              "enabled": true,
+              "event": "hold",
+              "target": "deformation",
+              "amount": 0.35,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "4ed3bd7a-a69d-4593-91e8-ce71affed264",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.3,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        },
+        {
+          "id": "ecfb737f-e62e-49f4-9909-d3f33a3b069c",
+          "triggers": [
+            {
+              "id": "476ecfdf-5d50-4d5a-8643-af0e790e34df",
+              "enabled": true,
+              "event": "hold",
+              "target": "deformation",
+              "amount": 0.35,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "22590373-1f17-4129-aa2b-38a92012ee77",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.3,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        },
+        {
+          "id": "bc8a9fb0-5ad8-43f5-bcdf-56a4c775d2df",
+          "triggers": [
+            {
+              "id": "79f32825-3121-4c92-9c1a-41d3fcc0580c",
+              "enabled": true,
+              "event": "hold",
+              "target": "deformation",
+              "amount": 0.35,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "848a1076-f6b2-4e67-9b5a-b0f2b2eac568",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.3,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        },
+        {
+          "id": "8cc514ec-f3d9-413a-bc82-97528597713e",
+          "triggers": [
+            {
+              "id": "b56dbd33-a8e8-4f8c-a9c5-7f84ac5baa80",
+              "enabled": true,
+              "event": "hold",
+              "target": "deformation",
+              "amount": 0.35,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "3e96e0da-1941-4249-bbcf-ff16725cd7e0",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.3,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        },
+        {
+          "id": "7aa9893e-592b-43eb-8b31-4fff6e6a353c",
+          "triggers": [
+            {
+              "id": "ee963068-5121-4b8d-9a92-a97395587236",
+              "enabled": true,
+              "event": "hold",
+              "target": "deformation",
+              "amount": 0.35,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "358284b0-54de-47f4-8b0a-627195f2589b",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.3,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        },
+        {
+          "id": "2d9b60dc-a88b-4a1b-bd09-0584fb7720a2",
+          "triggers": [
+            {
+              "id": "f67eba33-ef6a-4da2-962f-efe4e3656dc5",
+              "enabled": true,
+              "event": "hold",
+              "target": "opacity",
+              "amount": 0.8,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "b085b925-b7e6-4f8d-bb3b-4b4a7672e185",
+              "enabled": true,
+              "event": "hold",
+              "target": "size",
+              "amount": 0.4,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            },
+            {
+              "id": "dfabc35c-463a-4746-9f0f-660aa159e26d",
+              "enabled": true,
+              "event": "hold",
+              "target": "glow",
+              "amount": 0.7,
+              "min": -2,
+              "max": 2,
+              "attack": 300,
+              "hold": 150,
+              "release": 1500,
+              "decay": 900,
+              "smoothing": 100,
+              "directional": false,
+              "score": false,
+              "color": "#FF4A1C"
+            }
+          ]
+        }
+      ],
+      "originalTriggerIntensity": 1,
+      "live": {
+        "enabled": true,
+        "layer": {
+          "id": "v3-live-plasma",
+          "name": "Live Plasma Energy",
+          "type": "webcam",
+          "phaseOffset": 0,
+          "visible": true,
+          "color": "#ffffff",
+          "colors": [
+            "#ffffff",
+            "#FF4A1C",
+            "#FFD52B"
+          ],
+          "colorMode": "fixed",
+          "opacity": 0.3,
+          "intensity": 1,
+          "speed": 0.35,
+          "size": 1.65,
+          "spread": 0.55,
+          "density": 0.4,
+          "turbulence": 0.6,
+          "deformation": 0.12,
+          "direction": 0,
+          "blend": "Normal",
+          "reaction": "none",
+          "interactionStrength": 0.75,
+          "attack": 400,
+          "release": 1800,
+          "evolution": 0.5,
+          "presenceBase": 0.12,
+          "mappings": [],
+          "x": 0,
+          "y": 0,
+          "scale": 1.15,
+          "rotation": 0,
+          "glow": 0.18,
+          "trails": 0.72,
+          "localized": false,
+          "triggers": [],
+          "keyframes": [],
+          "audio": false,
+          "timeline": false,
+          "interaction": false,
+          "liveStyle": "subtle",
+          "liveMode": "palette",
+          "liveTouchOnly": true,
+          "_v3Live": true
+        }
+      },
+      "source": "V1",
+      "audioBrightness": {
+        "enabled": true,
+        "min": 0.18,
+        "max": 1.15,
+        "influence": 1,
+        "sensitivity": 1,
+        "responseMs": 180,
+        "interactiveInfluence": 0.1,
+        "floor": 0,
+        "reference": 0.3093439825195619,
+        "curve": 1.35,
+        "responseVersion": 2
+      },
+      "layerEdits": {
+        "ecfb737f-e62e-49f4-9909-d3f33a3b069c": {
+          "visible": true,
+          "intensity": 1.11,
+          "size": 1.8
+        }
+      }
+    },
+    "cameraProfileId": null
+  },
+  "source": "Actuele V1-werksessie uit deze browser · 2026-12-04T09:34:28.588Z"
+}

@@ -1,0 +1,234 @@
+// Energy Never Dies V4 — projectie-output.
+// Eén venster, één audiobron, één renderer en één detectie. Het dashboard bestuurt dit venster
+// via BroadcastChannel; zonder dashboard draait de output zelfstandig met de bewaarde instellingen.
+import { Renderer } from './engine/renderer.mjs';
+import { Breath } from './engine/breath.mjs';
+import { HumanEnergy } from './engine/human.mjs';
+import { DetectionClient } from './engine/detection-client.mjs';
+import { loadSettings, normalizeSettings, CHANNEL } from './engine/settings.mjs';
+import { loadLayout } from './output-layout.mjs';
+import { partColorsAt } from './engine/part-colors.mjs';
+import { Trails } from './engine/trails.mjs';
+import { InstallationLink } from './phone/link.mjs';
+import { log } from './engine/log.mjs';
+import { Pair, isPair } from './pair.mjs';
+
+const $ = id => document.getElementById(id);
+const audio = $('audio'), canvas = $('canvas');
+const channel = new BroadcastChannel(CHANNEL);
+let settings = loadSettings(), layout = loadLayout(), breath = null, renderer = null;
+const human = new HumanEnergy();
+let manual = false, detected = false, wantPlay = true, errors = [], startedAt = Date.now();
+let lastDetection = null, touchSource = null, raysAt = 0;
+
+function error(msg) { if (!msg) return; errors.push(msg); errors = errors.slice(-5); log('error', { msg }); }
+
+try { renderer = new Renderer(canvas, error); } catch (e) { error(e.message); }
+// Twee projectoren: elk een eigen venster op volledig scherm; projector B krijgt een kopie (zie pair.mjs).
+const pair = isPair() ? new Pair(canvas) : null;
+if (pair) {
+  $('pairGo').style.display = 'grid';
+  $('pairGo').onclick = async () => {
+    const r = await pair.start(); play();
+    $('pairGo').style.display = 'none';
+    if (!r.b) error('Tweede projector niet gevonden: alleen projector A wordt gebruikt.');
+  };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('pairGo').style.display = 'grid'; });
+  addEventListener('pagehide', () => pair.close());
+}
+window.__env4 = { get renderer() { return renderer; }, get settings() { return settings; }, get pair() { return pair; } }; // voor diagnose in de console
+
+// ---------- Audio ----------
+audio.volume = settings.volume;
+async function play() {
+  wantPlay = true;
+  try { await audio.play(); $('start').style.display = 'none'; }
+  catch { $('start').style.display = 'grid'; }
+}
+$('start').onclick = () => play();
+audio.addEventListener('error', () => { error('Audio kon niet laden'); setTimeout(() => { audio.load(); if (wantPlay) play(); }, 2000); });
+// Waakhond: speelt de audio onverwacht niet meer terwijl dat wel zou moeten, probeer opnieuw.
+setInterval(() => { if (wantPlay && audio.paused && $('start').style.display !== 'grid') { log('audio-restart'); play(); } }, 2000);
+
+// ---------- Detectie ----------
+const detection = new DetectionClient(data => {
+  lastDetection = data;
+  if (data.rays && renderer) { renderer.setRays(data.rays, data.raysN); raysAt = performance.now(); }
+});
+if (settings.detection.enabled) detection.start();
+
+// ---------- Telefoons ----------
+// Bezoekers tekenen op hun telefoon (4G); de sporen komen via een openbare berichtendienst binnen.
+// Geen internet = geen telefoonsporen; de rest van de installatie werkt gewoon offline verder.
+const trails = new Trails();
+let phones = null;
+const ANSWERS = 'env4-answers';
+function storeAnswer(m) {
+  if (!m || typeof m.id !== 'string' || typeof m.a !== 'object') return false;
+  let all; try { all = JSON.parse(localStorage.getItem(ANSWERS)) || []; } catch { all = []; }
+  if (all.some(x => x.id === m.id && x.n === m.n)) return true; // al bewaard (opnieuw verstuurd)
+  const a = {}; for (const [k, v] of Object.entries(m.a).slice(0, 30)) a[String(k).slice(0, 40)] = String(v).slice(0, 400);
+  all.push({ id: m.id.slice(0, 16), n: m.n, t: new Date().toISOString(), c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '', a });
+  try { localStorage.setItem(ANSWERS, JSON.stringify(all)); } catch {}
+  log('phone-answer'); return true;
+}
+function phonesOn(on) {
+  if (on && !phones) {
+    try {
+      phones = new InstallationLink((sub, data, reply) => {
+        if (sub === 'draw') trails.add(data);
+        else if (sub === 'answer' && storeAnswer(data)) reply(`ack/${data.id}`, { n: data.n });
+      });
+    } catch (e) { error('Telefoonverbinding: ' + e.message); }
+  } else if (!on && phones) { phones.close(); phones = null; }
+}
+phonesOn(settings.phones?.enabled);
+
+// ---------- Bediening ----------
+channel.onmessage = ({ data: m }) => {
+  if (m.type === 'settings') applySettings(m.settings);
+  else if (m.type === 'layout') layout = loadLayout();
+  else if (m.type === 'cmd') {
+    if (m.cmd === 'play') play();
+    else if (m.cmd === 'pause') { wantPlay = false; audio.pause(); }
+    else if (m.cmd === 'restart') { audio.currentTime = 0; play(); }
+    else if (m.cmd === 'seek') audio.currentTime = Math.max(0, Math.min(audio.duration || 672, m.value));
+    else if (m.cmd === 'calibrate') { detection.calibrate(); log('calibrate'); }
+    else if (m.cmd === 'camera') m.value ? detection.start() : detection.stop();
+    else if (m.cmd === 'reload') location.reload();
+  } else if (m.type === 'touch') manual = !!m.on;
+};
+addEventListener('storage', e => {
+  if (e.key === 'env4-settings') applySettings(loadSettings());
+  if (e.key === 'env4-output-layout') layout = loadLayout();
+});
+function applySettings(s) {
+  settings = normalizeSettings(s); audio.volume = settings.volume;
+  if (settings.detection.enabled && !detection.wanted) detection.start();
+  if (!settings.detection.enabled && detection.wanted) detection.stop();
+  phonesOn(settings.phones?.enabled);
+}
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { manual = true; e.preventDefault(); }
+  if (e.key === 'd' || e.key === 'D') $('hud').style.display = $('hud').style.display === 'block' ? 'none' : 'block';
+  if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+});
+addEventListener('keyup', e => { if (e.code === 'Space') manual = false; });
+addEventListener('pointerdown', e => { if ($('start').style.display !== 'grid' && !e.target.closest?.('#pairGo')) manual = true; });
+addEventListener('pointerup', () => { manual = false; });
+
+// ---------- Frame ----------
+const v = { time: 0, sub: 0, bass: 0, mid: 0, flux: 0, rms: 0, dens: 0, onset: 0, flash: 0, seed: 0, brightness: 1, bassAvg: 0.5, kick: 0, zoomHit: 0, zoom: 0 };
+let last = performance.now(), flashTimes = [], frames = [], touchStart = null;
+const follow = (key, target, dt, tau) => { v[key] += (target - v[key]) * (1 - Math.exp(-dt / tau)); return v[key]; };
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  frames.push(now); while (frames.length && now - frames[0] > 2000) frames.shift();
+  if (!breath || !renderer) return;
+  try {
+    const t = audio.currentTime || 0, f = breath.sample(t), s = breath.state(t);
+    // Audio → visuele waarden (zie hoofdstuk 6 van het analysedocument).
+    follow('sub', f.sub, dt, 0.6); follow('bass', f.bass, dt, 0.08); follow('mid', f.mid, dt, 0.5);
+    follow('flux', f.flux, dt, 0.12); follow('rms', f.rms, dt, 0.4); follow('dens', f.dens, dt, 0.8);
+    // Beat = de bass komt even boven zijn eigen gemiddelde van de laatste ~0,6 s. De bass staat in Breath
+    // bijna altijd hoog; door op de verandering te reageren in plaats van op het niveau wordt het ritme zichtbaar.
+    const M = settings.music ?? 1;
+    v.bassAvg += (f.bass - v.bassAvg) * (1 - Math.exp(-dt / 0.6));
+    const kick = Math.max(0, Math.min(1, (f.bass - v.bassAvg) * 2.5));
+    // In rustige stukken (weinig onsets) telt een trage bassgolf minder als beat.
+    const rhythm = 0.35 + 0.65 * Math.min(1, v.dens * 2.5);
+    v.kick = kick * rhythm > v.kick ? kick * rhythm : v.kick * Math.exp(-dt / 0.18); // snel op, kort uitdoven
+    const fresh = audio.paused ? [] : breath.newOnsets(t);
+    if (fresh.length) {
+      const strength = Math.max(...fresh);
+      v.onset = Math.max(v.onset, strength);
+      v.zoomHit = Math.max(v.zoomHit, strength); // inzoomen alleen op een aanslag (piano, bas), niet op galm
+      // Lichtveiligheid: hoogstens 3 opflakkeringen per seconde.
+      flashTimes = flashTimes.filter(x => now - x < 1000);
+      if (flashTimes.length < 3) { v.flash = Math.max(v.flash, strength * (s.sparks + (Math.max(s.sparks, 0.7) - s.sparks) * Math.min(1, M))); flashTimes.push(now); v.seed = (v.seed + 1) % 97; }
+    }
+    v.onset *= Math.exp(-dt / 0.35); v.flash *= Math.exp(-dt / 0.22);
+    v.zoomHit *= Math.exp(-dt / 0.35);
+    follow('zoom', v.zoomHit, dt, 0.05); // zacht in (50 ms) en in ~1 s terug
+    v.time += dt * (0.35 + 0.85 * s.speed) * settings.speed;
+
+    // Human Energy: handmatig of via detectie.
+    let det = false;
+    if (settings.detection.enabled && lastDetection && detection.fresh) {
+      const r = lastDetection.results?.[settings.detection.method];
+      det = !!(r?.touched && r?.calibrated); // pas na een kalibratie telt de detectie mee
+      if (det) human.setDirection(lastDetection.features?.theta, settings.human.mirror);
+    }
+    if (det !== detected) { detected = det; }
+    const contact = manual || detected;
+    if (human.setContact(contact, now)) {
+      if (contact) { touchStart = now; touchSource = manual ? 'manueel' : settings.detection.method; }
+      else if (touchStart !== null) { log('touch', { durationS: +((now - touchStart) / 1000).toFixed(2), source: touchSource }); touchStart = null; }
+    }
+    const hl = human.update(now, dt, settings);
+
+    // Globale helderheid met begrensde verandering per seconde (geen harde sprongen).
+    const target = settings.brightness * (0.85 + 0.3 * v.rms);
+    const maxStep = 0.8 * dt; v.brightness += Math.max(-maxStep, Math.min(maxStep, target - v.brightness));
+    // Korte puls op de beat bovenop de trage helderheid (max. +7% bij 'Reactie op muziek' 1; beats ≤ 3 per seconde).
+    const pulse = 1 + 0.07 * M * Math.max(v.kick, Math.min(1, v.flash));
+
+    const L = settings.layers;
+    if (pair) canvas.style.width = layout.mode === 'continuous' ? '200vw' : '100vw'; // continuous: rechterhelft gaat naar B
+    // Telefoonsporen tekenen en doorgeven (alleen zolang er iets zichtbaar is).
+    const trailsShown = settings.phones?.enabled && trails.draw(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9), v.time);
+    if (trailsShown) renderer.setTrails(trails.canvas);
+    renderer.render({
+      time: v.time, fade: s.fade, brightness: v.brightness * pulse,
+      colors: partColorsAt(settings, t),
+      ambient: s.ambient * L.ambient * (0.8 + 0.4 * v.rms) * (1 + 0.35 * M * v.kick),
+      flow: s.flow * L.flow * (0.75 + 0.5 * v.mid) * (1 + 0.6 * M * v.onset),
+      electric: s.electric * L.electric * (0.5 + 0.8 * v.dens) * (1 + 1.5 * M * Math.max(v.onset, v.kick)),
+      sparks: (0.6 + 0.6 * s.sparks) * L.sparks,
+      sparksDensity: Math.min(1, 0.12 + 0.88 * Math.max(s.sparks * 0.6, v.dens)) * Math.min(1, L.sparks * 1.5),
+      // Lichtsporen vervagen in ~0,2 s, onafhankelijk van de beeldsnelheid.
+      sparksDecay: Math.exp(-dt / 0.2), flash: Math.min(1, v.flash), flux: v.flux, speedState: s.speed,
+      temp: s.temp, turbulence: s.turbulence * (0.7 + 0.6 * v.dens),
+      // Zoom: enkel korte pulsen op aanslagen. Geen zoom meer op het niveau van sub/bass: dat liet het beeld
+      // ook uitzetten tijdens de galm van een groot geluid.
+      sub: 0, bass: v.zoom * (0.6 + 1.2 * M), mid: v.mid, onset: v.onset, seed: v.seed,
+      human: hl, humanX: human.x, humanY: human.y,
+      // Stralen: vloeiend mengen tussen de camerabeelden (15 per seconde); zonder camera niets.
+      rays: (settings.detection.enabled && detection.fresh ? 1 : 0) * settings.human.rays * (settings.human.raysIdle + (1 - settings.human.raysIdle) * Math.min(1, hl)),
+      raysMix: Math.min(1, (now - raysAt) / 70),
+      trails: trailsShown ? (settings.phones.strength ?? 1) : 0
+    }, layout, settings);
+    pair?.copy(layout); // meteen kopiëren, in hetzelfde frame
+    v.passage = s.name; v.human = hl;
+  } catch (e) { error(e.message); }
+}
+
+// ---------- Status naar het dashboard (2× per seconde) ----------
+setInterval(() => {
+  const fps = frames.length > 1 ? (frames.length - 1) / ((frames.at(-1) - frames[0]) / 1000) : 0;
+  const r = lastDetection?.results?.[settings.detection.method];
+  const status = {
+    type: 'status', fps, time: audio.currentTime || 0, duration: audio.duration || 672, playing: !audio.paused,
+    needsClick: $('start').style.display === 'grid', passage: v.passage, human: v.human || 0, contact: human.contact, touches: human.count,
+    camera: detection.status, detection: settings.detection.enabled ? (detection.fresh ? (r?.calibrated ? (r?.state ?? '—') : 'niet gekalibreerd') : 'geen beeld') : 'uit',
+    method: settings.detection.method, resolution: renderer?.size, screen: pair ? `${pair.open_ ? 'projector A + B' : 'alleen projector A'}` : `${canvas.width}×${canvas.height}`,
+    phones: { on: !!phones, link: phones?.connected || 0, of: phones?.clients.length || 0, drawing: trails.activeCount() },
+    uptimeS: Math.round((Date.now() - startedAt) / 1000), errors
+  };
+  channel.postMessage(status);
+  $('hud').textContent = `${fps.toFixed(0)} beelden/s · ${status.screen} · scène ${status.resolution}\n${fmt(status.time)} ${status.passage} · ${status.playing ? 'speelt' : 'gepauzeerd'}\nCamera: ${status.camera} · detectie ${status.method}: ${status.detection}\nHuman Energy ${(status.human * 100).toFixed(0)}% · aanrakingen ${status.touches}${errors.length ? '\nFout: ' + errors.at(-1) : ''}\nD = info · F = fullscreen · spatie = test-aanraking`;
+}, 500);
+// FPS en camerastatus één keer per minuut in het logboek.
+setInterval(() => {
+  const fps = frames.length > 1 ? (frames.length - 1) / ((frames.at(-1) - frames[0]) / 1000) : 0;
+  log('minute', { fps: +fps.toFixed(1), camera: detection.status, playing: !audio.paused });
+}, 60000);
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// ---------- Start ----------
+log('start');
+Breath.load(new URL('./analysis/breath-v4.json', import.meta.url)).then(b => { breath = b; play(); }).catch(e => error(e.message));
+requestAnimationFrame(frame);
+addEventListener('pagehide', () => { detection.stop(); log('stop'); });

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 — Dashboard</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../tests/test-page.css"><link rel="stylesheet" href="./v4.css">
+</head>
+<body class="test-page">
+<header><a href="./">← V4</a><span>Energy Never Dies · V4 · Dashboard</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">V4</span> · Bediening</p>
+    <h1>Dashboard</h1>
+    <p class="intro" id="summary">Open de projectie om te beginnen.</p>
+  </div>
+
+  <div class="toolbar">
+    <button id="openOutput" class="primary">Open projectie →</button>
+    <button id="openHere" class="subtle">Projectie op dit scherm (proef)</button>
+    <button id="closeOutput" class="subtle">Sluit projectie</button>
+    <span id="outputState" class="status" role="status">Projectie dicht</span>
+  </div>
+  <p id="message" role="status"></p>
+
+  <section class="panel">
+    <h2>Status</h2>
+    <div class="status-grid" id="status">
+      <div><span class="mono small muted">Beelden/s</span><strong id="sFps">—</strong></div>
+      <div><span class="mono small muted">Audio</span><strong id="sAudio">—</strong></div>
+      <div><span class="mono small muted">Camera</span><strong id="sCamera">—</strong></div>
+      <div><span class="mono small muted">Plasmabol</span><strong id="sDetect">—</strong></div>
+      <div><span class="mono small muted">Aanrakingen</span><strong id="sTouches">—</strong></div>
+      <div><span class="mono small muted">Looptijd</span><strong id="sUptime">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Geluid</h2>
+    <div class="actions">
+      <button id="play" class="primary">Play</button><button id="pause">Pauze</button><button id="restart">Opnieuw</button>
+      <span class="mono small" id="time">0:00 / 11:12</span><span class="mono small muted" id="passage"></span>
+    </div>
+    <input id="seek" type="range" min="0" max="672" step="1" value="0" class="wide" aria-label="Positie in Breath">
+    <div class="slider-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="1" step="0.01"><output id="volumeV"></output></div>
+    <p class="small muted">Breath speelt automatisch opnieuw na het einde.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Beeld</h2>
+    <div class="slider-row"><label for="brightness">Helderheid</label><input id="brightness" type="range" min="0.2" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="intensity">Intensiteit</label><input id="intensity" type="range" min="0.3" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="speed">Snelheid</label><input id="speed" type="range" min="0.2" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="minLight">Minimum licht</label><input id="minLight" type="range" min="0" max="0.3" step="0.005"><output></output></div>
+    <div class="slider-row"><label for="music">Reactie op muziek</label><input id="music" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <p class="small muted">0 = zoals vroeger · 1 = standaard · 2 = sterk. De beats zijn vooral te zien vanaf 4:13 (Zweven, Motor, Volle energie).</p>
+    <h3 style="margin-top:14px">Lagen</h3>
+    <div class="slider-row"><label for="l-ambient">Achtergrond (blauw)</label><input id="l-ambient" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="l-flow">Stroming (oranje)</label><input id="l-flow" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="l-electric">Elektriciteit (lijnen)</label><input id="l-electric" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="l-sparks">Vonken (geel)</label><input id="l-sparks" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <h3 style="margin-top:14px">Kleuren</h3>
+    <div class="option-row">
+      <label>Blauw <input id="c-blue" type="color"></label><label>Oranje <input id="c-orange" type="color"></label>
+      <label>Geel <input id="c-yellow" type="color"></label><label>Mens <input id="c-human" type="color"></label>
+    </div>
+    <div class="option-row"><span class="label">Kwaliteit</span>
+      <button data-quality="1">Hoog</button><button data-quality="0.75">Normaal</button><button data-quality="0.5">Licht</button>
+      <span class="small muted">Lager = vlotter beeld als de computer het moeilijk heeft.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Human Energy</h2>
+    <div class="option-row"><label><input id="h-enabled" type="checkbox"> Interactie aan</label>
+      <button id="testTouch" class="primary">Houd ingedrukt = test-aanraking</button></div>
+    <div class="slider-row"><label for="h-strength">Sterkte</label><input id="h-strength" type="range" min="0" max="1.5" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="h-deform">Vervorming</label><input id="h-deform" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="h-decay">Uitdooftijd (s)</label><input id="h-decay" type="range" min="1" max="15" step="0.5"><output></output></div>
+    <h3 style="margin-top:14px">Stralen uit de bol</h3>
+    <p class="small muted">De stralen die de camera in de plasmabol ziet, groot in het midden van het beeld. Werkt alleen als de camera aan staat.</p>
+    <div class="slider-row"><label for="h-rays">Sterkte stralen</label><input id="h-rays" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="h-raysIdle">Zichtbaar zonder aanraking</label><input id="h-raysIdle" type="range" min="0" max="1" step="0.01"><output></output></div>
+    <div class="slider-row"><label for="h-raysSize">Grootte</label><input id="h-raysSize" type="range" min="0.3" max="1.6" step="0.01"><output></output></div>
+  </section>
+
+  <section class="panel">
+    <h2>Plasmabol</h2>
+    <div class="option-row"><label><input id="d-enabled" type="checkbox"> Camera gebruiken</label>
+      <button id="calibrate" class="primary">Kalibreer → niet aanraken</button>
+      <a href="./lab.html" target="_blank"><button class="subtle">Cirkel instellen in Detection Lab ↗</button></a></div>
+    <div class="option-row"><span class="label">Methode</span>
+      <select id="d-method">
+        <option value="M0">A · Huidige methode</option><option value="M1">B · Helderheid vergelijken</option>
+        <option value="M2">C · Licht aan de rand</option><option value="M3">D · Straal staat stil</option>
+        <option value="M4">E · Kleur van het plasma</option><option value="M5">F · Combinatie</option>
+      </select>
+      <label><input id="h-mirror" type="checkbox"> Richting spiegelen</label>
+    </div>
+    <p class="small muted">Kies de methode die in het Detection Lab het best scoorde. De camera kalibreert automatisch bij het starten van de projectie: raak de bol de eerste 15 seconden niet aan. Sluit het Detection Lab voor de voorstelling, anders gebruiken twee pagina's dezelfde camera.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Projectie</h2>
+    <div class="option-row"><span class="label">Hoe tonen</span>
+      <button data-mode="identical">Hetzelfde beeld</button><button data-mode="mirrored">Gespiegeld</button><button data-mode="continuous">Eén breed beeld</button></div>
+    <div class="option-row"><span class="label">Projector A</span>
+      <button data-out="0" data-flip="flipH">↔ Spiegelen</button><button data-out="0" data-flip="flipV">↕ Omkeren</button><button data-out="0" data-flip="rot180">⟳ 180°</button></div>
+    <div class="option-row"><span class="label">Projector B</span>
+      <button data-out="1" data-flip="flipH">↔ Spiegelen</button><button data-out="1" data-flip="flipV">↕ Omkeren</button><button data-out="1" data-flip="rot180">⟳ 180°</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>Presets</h2>
+    <div class="option-row">
+      <select id="presetList" aria-label="Preset"></select>
+      <button id="presetLoad">Laden</button><button id="presetSave" class="primary">Bewaar huidige als…</button>
+      <button id="presetDelete" class="subtle">Verwijderen</button>
+    </div>
+    <div class="option-row"><button id="presetExport" class="subtle">Exporteren ↓</button><button id="presetImport" class="subtle">Importeren ↑</button>
+      <button id="resetAll" class="subtle">Standaard herstellen</button><input id="importFile" type="file" accept=".json" hidden></div>
+    <p class="small muted">Alles wat je aanpast wordt meteen bewaard en ook na een herstart weer gebruikt.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Telefoons</h2>
+    <p class="small muted">Bezoekers scannen de QR-code, tekenen met hun vinger en zien hun lichtspoor op de muur. Daarna beantwoorden ze een paar korte vragen. Telefoons gebruiken hun eigen 4G; deze Mac heeft hiervoor een klein beetje internet nodig (stadswifi of hotspot). Zonder internet draait de rest gewoon verder.</p>
+    <div class="option-row"><label><input id="ph-enabled" type="checkbox"> Telefoons gebruiken</label></div>
+    <div class="status-grid">
+      <div><span class="mono small muted">Verbinding</span><strong id="phLink">—</strong></div>
+      <div><span class="mono small muted">Nu aan het tekenen</span><strong id="phDrawing">—</strong></div>
+      <div><span class="mono small muted">Antwoorden</span><strong id="phAnswers">—</strong></div>
+    </div>
+    <div class="slider-row"><label for="ph-strength">Sterkte lichtsporen</label><input id="ph-strength" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="phone-qr">
+      <div id="qr" class="qr" aria-label="QR-code naar de telefoonpagina"></div>
+      <div>
+        <label class="small" for="phUrl">Adres van de telefoonpagina</label>
+        <input id="phUrl" class="wide mono small" type="url">
+        <div class="actions"><button id="phPrint" class="primary">QR-bordje afdrukken</button>
+          <a id="phTest" target="_blank"><button class="subtle">Telefoonpagina openen ↗</button></a></div>
+        <div class="actions"><button id="phCsv" class="subtle">Antwoorden CSV ↓</button><button id="phClear" class="subtle">Antwoorden wissen</button></div>
+        <p class="small muted">De vragen pas je aan in <span class="mono">experience/v4/phone/questions.js</span>; daarna opnieuw publiceren op GitHub.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Kleuren per deel</h2>
+    <p class="small muted">Breath is opgedeeld in 8 delen op de gemeten overgangen. Elk deel heeft een eigen kleur voor de drie lagen; tussen twee delen loopt de kleur in 20 seconden traag over. De kleur van de mens (plasmabol) staat hierboven bij Kleuren.</p>
+    <div class="option-row"><label><input id="pc-on" type="checkbox"> Kleuren per deel gebruiken</label>
+      <span class="small muted">Uit = overal de vaste kleuren van Beeld.</span>
+      <button id="pc-reset" class="subtle">Voorstel herstellen</button></div>
+    <div class="part-legend small muted">
+      <span><b>Achtergrond</b> · blauw veld · reageert op de diepe tonen en het volume</span>
+      <span><b>Stroming</b> · oranje lijnen · reageert op de middentonen en klankaanzetten</span>
+      <span><b>Vonken</b> · geel · reageren op de beats</span>
+    </div>
+    <div id="parts" class="parts"></div>
+  </section>
+
+  <details class="test-disclosure"><summary>Logboek voor onderzoek</summary>
+    <p>Bewaart tijdstip en duur van aanrakingen, beelden per seconde (per minuut), camerastatus, herkalibraties en fouten. Geen beelden of persoonsgegevens. Eén aanraking is niet hetzelfde als één unieke bezoeker.</p>
+    <div class="actions"><button id="logCsv" class="subtle">Logboek CSV ↓</button><button id="logJson" class="subtle">Logboek JSON ↓</button><button id="logClear" class="subtle">Logboek wissen</button><span id="logCount" class="mono small muted"></span></div>
+  </details>
+
+  <details class="test-disclosure"><summary>Bij problemen</summary>
+    <ol class="steps small">
+      <li><b>Geen beeld op de projectoren:</b> klik Sluit projectie en daarna Open projectie.</li>
+      <li><b>Geen geluid:</b> staat op de projectie "Klik om te starten", klik er dan één keer op.</li>
+      <li><b>Beeld hapert:</b> kies Kwaliteit Licht, sluit andere tabbladen en het Detection Lab.</li>
+      <li><b>Bol reageert niet of te vaak:</b> Kalibreer opnieuw zonder aanraking, of zet Camera gebruiken uit. De installatie blijft dan gewoon draaien.</li>
+      <li><b>Alles hangt:</b> sluit Chrome, dubbelklik opnieuw Start Energy Never Dies. Breath begint dan van voren; dat is geen probleem.</li>
+    </ol>
+  </details>
+  <footer class="footer">V4 · Dashboard · dit scherm is alleen voor jou, niet voor bezoekers</footer>
+</main>
+<script type="module" src="./control.js"></script>
+</body>
+</html>

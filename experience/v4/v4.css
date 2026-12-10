@@ -1,0 +1,66 @@
+/* V4 — kleine aanvullingen op de bestaande teststijl (../../style.css + ../../tests/test-page.css). */
+.v4-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+@media(max-width:800px){.v4-grid{grid-template-columns:1fr}}
+.v4-grid canvas{display:block;width:100%;height:auto;background:#111;border:1px solid var(--ink)}
+#preview{cursor:crosshair;touch-action:none}
+#mask{aspect-ratio:1;image-rendering:pixelated;max-width:320px}
+.big-status{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0}
+.big-status strong{font:900 32px/1.1 var(--display);text-transform:uppercase;font-stretch:125%}
+.method-list{border-top:2px solid var(--ink);margin-top:6px}
+.method{display:grid;grid-template-columns:44px 1.3fr 140px 1fr 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ink)}
+.method .letter{font:900 34px/1 var(--display);font-stretch:125%}
+.method .name{font-weight:700;font-size:16px}
+.method .desc{font-size:12px;color:var(--muted)}
+.method .state{font:500 13px var(--mono);padding:6px 8px;border:1px solid var(--line);text-align:center}
+.method.on .state{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.method.on .letter{color:var(--accent)}
+.method .numbers{font:12px/1.6 var(--mono)}
+.method canvas{width:100%;height:46px;background:var(--surface-2)}
+.method .state.wait{color:var(--muted)}
+@media(max-width:800px){.method{grid-template-columns:36px 1fr 110px}.method .numbers,.method canvas{grid-column:2/4}}
+.truth-key{font:500 12px var(--mono);border:1px solid var(--ink);padding:8px 11px}
+.truth-key.on{background:var(--accent);border-color:var(--accent)}
+.option-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.option-row .label{font:500 12px var(--mono);min-width:110px}
+button.chosen{background:var(--ink);color:white}
+.settings-content .option-row label{margin:0;display:inline-flex;gap:6px;align-items:center}
+.settings-content input[type=number]{font:12px var(--mono);width:80px;padding:6px;border:1px solid var(--ink)}
+pre.raw{font:11px/1.5 var(--mono);white-space:pre-wrap;max-height:260px;overflow:auto;background:var(--surface-2);padding:10px}
+/* Testbeeld-venster */
+body.output{overflow:hidden;background:#000;cursor:none}
+body.output .page{display:none}
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;display:none}
+#pairGo{position:fixed;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.55);font:900 30px/1.2 var(--display);text-transform:uppercase;text-align:center;cursor:pointer;z-index:3}
+#pairGo small{display:block;font:14px var(--mono);text-transform:none;color:#bbb;margin-top:10px;max-width:520px}
+body.output #stage{display:block}
+#hud{position:fixed;left:12px;bottom:12px;font:12px/1.4 var(--mono);color:#ccc;background:rgba(0,0,0,.7);padding:6px 10px;white-space:pre;display:none}
+body.output #hud{display:block}
+/* Dashboard */
+.test-page .panel{margin-top:24px}
+.status-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.status-grid strong{display:block;font:900 22px/1.15 var(--display);font-stretch:125%;text-transform:uppercase;margin-top:2px}
+.status-grid strong.bad{color:var(--accent)}
+@media(max-width:800px){.status-grid{grid-template-columns:repeat(2,1fr)}}
+.slider-row{display:grid;grid-template-columns:200px 1fr 56px;align-items:center;gap:12px;margin:4px 0}
+.test-page .slider-row label{margin:0}
+.slider-row output{font:12px var(--mono);text-align:right}
+input[type=range]{accent-color:var(--accent)}
+input.wide{width:100%;margin:10px 0 4px}
+input[type=color]{width:42px;height:28px;border:1px solid var(--ink);padding:0;background:none}
+#testTouch.held{background:var(--ink);color:white}
+
+/* Kleuren per deel */
+.part-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 6px}
+.parts{display:grid;gap:4px}
+.parts.off{opacity:.45}
+.part{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,auto) auto;align-items:center;gap:14px;padding:8px 10px;border:1px solid transparent;border-radius:6px}
+.part:nth-child(odd){background:rgba(0,0,0,.03)}
+.part.now{border-color:var(--ink)}
+.part-name{display:grid;gap:2px}
+.test-page .part label{margin:0;display:flex;align-items:center;gap:6px}
+.part input[type=color]{width:38px;height:26px;padding:0;border:1px solid #ccc;background:none}
+
+/* Telefoons */
+.phone-qr{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-top:12px}
+.qr svg{display:block;border:1px solid #ddd}
+.phone-qr input.wide{width:100%;margin:4px 0 10px}

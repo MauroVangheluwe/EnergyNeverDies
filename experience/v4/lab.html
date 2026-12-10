@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 — Detection Lab</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../tests/test-page.css"><link rel="stylesheet" href="./v4.css">
+</head>
+<body class="test-page">
+<header><a href="./">← V4</a><span>Energy Never Dies · V4</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">V4</span> · Plasmabol</p>
+    <h1>Detection Lab</h1>
+    <p class="intro">Welke manier van herkennen werkt op Transfo het best, ook als het licht verandert?</p>
+  </div>
+
+  <section class="experiment">
+    <div class="toolbar">
+      <button id="start" class="primary">Start camera</button>
+      <select id="camera" aria-label="Kies camera"></select>
+      <button id="stop" class="subtle">Stop</button>
+      <span id="camState" class="status" role="status">Camera uit</span>
+    </div>
+
+    <div class="v4-grid">
+      <section>
+        <h3>Webcam</h3>
+        <canvas id="preview" width="960" height="540" aria-label="Webcambeeld met cirkel rond de plasmabol"></canvas>
+        <p class="small muted">Sleep de cirkel op de bol. Scroll om hem groter of kleiner te maken.</p>
+      </section>
+      <section>
+        <h3>Wat de computer ziet</h3>
+        <canvas id="mask" width="160" height="160" aria-label="Pixels die meetellen"></canvas>
+        <p id="lightNote" class="small muted"></p>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button id="calibrate" class="primary">Kalibreer → niet aanraken</button>
+      <span id="truth" class="truth-key">Houd SPATIE ingedrukt zolang je de bol aanraakt</span>
+      <span class="secondary-actions">
+        <button id="record" class="subtle">● Neem clip op</button>
+        <button id="exportCsv" class="subtle">Meting CSV ↓</button>
+        <button id="resetStats" class="subtle">Tellers wissen</button>
+      </span>
+    </div>
+    <p id="message" role="status"></p>
+  </section>
+
+  <section class="test-results">
+    <h2>Methodes vergelijken</h2>
+    <p class="small muted">Alle methodes kijken naar exact hetzelfde beeld. Oranje = de methode denkt dat iemand de bol aanraakt. In de grafiekjes zie je jouw spatie-markering in het oranje vlak.</p>
+    <div class="method-list" id="methods"></div>
+  </section>
+
+  <details class="test-disclosure"><summary>Camera-instellingen</summary>
+    <div class="settings-content">
+      <p>Hier staat alleen wat Chrome voor deze camera echt laat instellen. Ontbreekt iets, zet het dan vast in <b>Dell Display and Peripheral Manager</b>: AI-auto-framing, HDR, automatische lichtcorrectie, autofocus en automatische witbalans uit.</p>
+      <div id="cameraControls" class="option-row">Start eerst de camera.</div>
+      <div class="actions"><button id="refreshCaps" class="subtle">Vernieuwen</button><button id="exportCaps" class="subtle">Camerawaarden ↓</button></div>
+      <pre class="raw" id="caps">—</pre>
+    </div>
+  </details>
+
+  <details class="test-disclosure"><summary>Instellingen</summary>
+    <div class="settings-content">
+      <div class="option-row"><span class="label">Beeld</span>
+        <label>Resolutie <select id="resolution"><option value="1280x720" selected>1280 × 720</option><option value="1920x1080">1920 × 1080</option><option value="640x360">640 × 360</option></select></label>
+        <label>Metingen per seconde <select id="hz"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label>
+        <label>Detail <select id="roiN"><option>128</option><option selected>160</option><option>192</option></select></label>
+        <label><input id="showPreview" type="checkbox" checked> Webcambeeld tonen</label>
+      </div>
+      <div class="option-row"><span class="label">Toon</span>
+        <select id="view"><option value="M0">A · huidige methode</option><option value="M1" selected>B · helderheid vergelijken</option><option value="M2">C · licht aan de rand</option><option value="M4">E · kleur van het plasma</option></select>
+      </div>
+      <div class="option-row"><span class="label">Centrum negeren</span><label>Shift + scrollen op het webcambeeld, of <input id="excl" type="number" min="0" max="60" value="19"> % van de cirkel</label></div>
+      <div class="option-row"><span class="label">Gevoeligheid</span><span id="sensitivity" class="option-row" style="margin:0"></span></div>
+      <div class="option-row"><span class="label">Beeldanalyse</span>
+        <label>Vaste drempel (A) <input id="absThreshold" type="number" value="220" min="0" max="254"></label>
+        <label>Helderste deel (B–E) <input id="relPercentile" type="number" value="0.97" step="0.01" min="0.5" max="0.995"></label>
+        <label>Minimum <input id="relMin" type="number" value="40" min="0" max="250"></label>
+        <label>Kleur van <input id="hue0" type="number" value="200" min="0" max="360"> tot <input id="hue1" type="number" value="350" min="0" max="360"></label>
+        <label>Min. kleurverzadiging <input id="satMin" type="number" value="0.3" step="0.05" min="0" max="1"></label>
+      </div>
+      <p class="small muted">Gevoeligheid: lager getal = sneller aan, maar meer kans op vals alarm. Loslaten gebeurt bij de helft.</p>
+      <div class="option-row"><span class="label">Clip afspelen</span><input id="clip" type="file" accept="video/*"></div>
+    </div>
+  </details>
+
+  <details class="test-disclosure"><summary>Technische details</summary>
+    <p><b>A · Huidige methode</b> is de ongewijzigde detector uit Test 05 (preset Stabiel): pixels helderder dan 220, verdeling over 8 sectoren, vergeleken met een kalibratie van 15 seconden.</p>
+    <p><b>B · Helderheid vergelijken</b> gebruikt geen vaste drempel 220 maar het helderste stukje van de bol zelf (standaard de helderste 3%). Wordt het hele beeld lichter of donkerder, dan schuift die grens mee.</p>
+    <p><b>C · Licht aan de rand</b> kijkt naar een ring langs het glas. Een aanraking geeft daar één heldere vlek; we meten hoeveel feller die is dan de rest van de ring.</p>
+    <p><b>D · Straal staat stil</b>: in rust dwalen de stralen rond, bij aanraking blijft één straal op dezelfde plek staan. We meten hoe stabiel de richting is over een halve seconde.</p>
+    <p><b>E · Kleur van het plasma</b> telt alleen pixels in het violet/roze bereik van het plasma, zodat gekleurd projectielicht minder meetelt.</p>
+    <p><b>F · Combinatie</b> gaat pas aan als twee van B, C en D het tegelijk eens zijn.</p>
+    <p>B tot F leren heel traag (ongeveer 2 minuten) mee met veranderend licht. Tijdens een aanraking leren ze niet bij, zodat een lange aanraking nooit de nieuwe 'rust' wordt. Alle analyse gebeurt in een aparte achtergrondtaak (Web Worker), op een kleine uitsnede rond de bol, zodat het de visuals niet vertraagt.</p>
+    <p>Clips bevatten alleen de bol; buiten de cirkel is het beeld zwart. Er wordt niets automatisch bewaard of verstuurd. Reactietijden zijn gemeten vanaf jouw spatie-markering, dus indicatief.</p>
+    <p id="perf" class="mono small muted"></p>
+  </details>
+  <footer class="footer">V4 · Detection Lab</footer>
+</main>
+<video id="video" muted playsinline style="position:absolute;width:2px;height:2px;opacity:0.01;pointer-events:none"></video>
+<script type="module" src="./lab.js"></script>
+</body>
+</html>
