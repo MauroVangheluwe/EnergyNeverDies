@@ -82,7 +82,7 @@ const trails = new Trails();
 const recorder = new Recorder();      // onderzoeksgegevens per voorstelling (gebundeld weggeschreven)
 const gestures = new Gestures(trails); // extra effecten A–E (standaard uit)
 let phones = null;
-let liveStatus = null, lastDrawAt = 0; // korte status voor de beheerpagina op de telefoon (geen beelden, geen persoonsgegevens)
+let liveStatus = null, lastDrawAt = 0, remoteCalAt = 0; // korte status voor de beheerpagina op de telefoon (geen beelden, geen persoonsgegevens)
 const ANSWERS = 'env4-answers';
 // Hoeveel bezoekers tekenden tegelijk met deze bezoeker (maximum), voor het antwoord in de CSV.
 const together = new Map();
@@ -146,6 +146,11 @@ function phonesOn(on) {
       phones = new InstallationLink((sub, data, reply) => {
         if (sub === 'draw') { trails.add(data); lastDrawAt = Date.now(); }
         else if (sub === 'veld' && data?.kind === 'sum') { try { reply('ack/veld-sum', installSummary()); } catch {} }
+        else if (sub === 'veld' && data?.kind === 'cal') { // kalibreren vanaf de Veld-pagina: hooguit één keer per 30 s
+          const wait = Math.ceil((30000 - (Date.now() - (remoteCalAt || 0))) / 1000);
+          if (wait > 0) reply('ack/veld-cal', { ok: 0, wait });
+          else { remoteCalAt = Date.now(); try { detection.recalibrate(); log('calibrate', { source: 'veld' }); } catch {} reply('ack/veld-cal', { ok: 1 }); }
+        }
         else if (sub === 'veld' && storeVeld(data)) reply(`ack/veld-${data.id}`, { ok: 1 });
         else if (sub === 'answer' && storeAnswer(data)) reply(`ack/${data.id}`, { n: data.n });
         else if (sub === 'session' && recorder.phone(data, together.get(String(data.sid).slice(0, 16)) || 0)) reply(`ack/${String(data.sid).slice(0, 16)}`, { sv: data.v });

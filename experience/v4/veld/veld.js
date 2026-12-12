@@ -136,6 +136,7 @@ const clients = brokers().map(url => {
     const sub = topic.slice(TOPIC.length + 1), m = JSON.parse(buf.toString());
     if (sub === 'alive') { lastMsg = m; lastAlive = Date.now(); }
     else if (sub === 'ack/veld-sum') { lastSum = Date.now(); renderInstall(m); }
+    else if (sub === 'ack/veld-cal') calAnswer(m);
     else if (sub.startsWith('ack/veld-')) confirmed(sub.slice(9));
   } catch {} });
   return c;
@@ -161,6 +162,23 @@ function renderStatus() {
 }
 setInterval(renderStatus, 1000);
 setInterval(askSummary, 8000);
+
+// ---------- Kalibreren (de enige knop die iets aan de installatie verandert; de Mac laat het hooguit om de 30 s toe) ----------
+let calT = null, calSent = 0;
+$('calBtn').onclick = () => {
+  if (!confirm('Camera nu kalibreren? Zorg dat niemand de bol aanraakt tijdens de volgende 15 seconden.')) return;
+  if (!clients.some(c => c.connected)) { $('calMsg').textContent = 'Geen verbinding. Probeer opnieuw.'; return; }
+  calSent = Date.now(); clients.forEach(c => c.connected && c.publish(`${TOPIC}/veld`, '{"kind":"cal"}', { qos: 1 }));
+  $('calMsg').textContent = 'Versturen…';
+  setTimeout(() => { if (calSent && Date.now() - calSent >= 5000) { calSent = 0; $('calMsg').textContent = 'Geen antwoord van de Mac. Staat de projectie aan?'; } }, 5000);
+};
+function calAnswer(m) {
+  if (!calSent) return; calSent = 0;
+  if (!m.ok) { $('calMsg').textContent = `Net nog gekalibreerd. Probeer opnieuw over ${m.wait} s.`; return; }
+  let left = 15; $('calBtn').disabled = true; clearInterval(calT);
+  const tick = () => { $('calMsg').innerHTML = left > 0 ? `Kalibreren: <b>raak de bol niet aan</b> (nog ${left} s)` : 'Klaar. De camera is opnieuw gekalibreerd.'; if (left-- <= 0) { clearInterval(calT); $('calBtn').disabled = false; } };
+  tick(); calT = setInterval(tick, 1000);
+}
 
 // ---------- Naar de Mac sturen (tot bevestigd) ----------
 function markDeleted(x) { if (!x?.id) return; const d = load(KEY_DEL); d.push({ id: x.id, ok: false }); save(KEY_DEL, d); flush(); }
