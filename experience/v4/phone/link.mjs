@@ -48,18 +48,20 @@ export class PhoneLink {
 
 /** Installatie: luistert naar alle diensten tegelijk; antwoorden gaan terug via de dienst waarop het bericht binnenkwam. */
 export class InstallationLink {
-  constructor(onMessage) {
-    this.onMessage = onMessage; this.clients = [];
+  constructor(onMessage, info = () => ({})) {
+    this.onMessage = onMessage; this.info = info; this.clients = [];
     for (const url of brokers()) {
       const c = mqtt.connect(url, options()); c.url = url;
-      c.on('connect', () => c.subscribe([`${TOPIC}/draw`, `${TOPIC}/answer`]));
+      c.on('connect', () => c.subscribe([`${TOPIC}/draw`, `${TOPIC}/answer`, `${TOPIC}/session`]));
       c.on('message', (topic, buf) => {
         try { this.onMessage(topic.slice(TOPIC.length + 1), JSON.parse(buf.toString()), (sub, data) => c.publish(`${TOPIC}/${sub}`, JSON.stringify(data), { qos: 1 })); } catch {}
       });
       this.clients.push(c);
     }
     // Teken van leven, zodat telefoons kunnen tonen dat de installatie luistert.
-    this.alive = setInterval(() => this.clients.forEach(c => c.connected && c.publish(`${TOPIC}/alive`, '{"ok":1}')), 4000);
+    // Met de kleuren van het deel dat nu speelt: de telefoons tonen hetzelfde veld als achtergrond.
+    this.alive = setInterval(() => { let msg = '{"ok":1}'; try { msg = JSON.stringify({ ok: 1, ...this.info() }); } catch {}
+      this.clients.forEach(c => c.connected && c.publish(`${TOPIC}/alive`, msg)); }, 4000);
   }
   get connected() { return this.clients.filter(c => c.connected).length; }
   close() { clearInterval(this.alive); this.clients.forEach(c => c.end(true)); }

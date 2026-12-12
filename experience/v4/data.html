@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V4 — Gegevens</title>
+  <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../../tests/test-page.css"><link rel="stylesheet" href="./v4.css">
+</head>
+<body class="test-page">
+<header><a href="./">← V4</a><span>Energy Never Dies · V4 · Gegevens</span></header>
+<main>
+  <div class="test-heading">
+    <p class="eyebrow"><span class="accent">V4</span> · Onderzoek</p>
+    <h1>Gegevens</h1>
+    <p class="intro">Alles wat de installatie automatisch meet, per voorstelling: telefoonbezoeken (ook zonder antwoorden), de vier vragen en de aanrakingen van de plasmabol. Anoniem: geen beelden, geen namen. Deze pagina leest alleen; de projectie merkt er niets van.</p>
+  </div>
+
+  <section class="panel">
+    <h2>Voorstelling</h2>
+    <div class="option-row">
+      <select id="run" aria-label="Voorstelling"></select>
+      <input id="label" type="text" class="mono small" placeholder="Naam, bv. Avond 12 december" style="min-width:260px">
+      <button id="rename" class="subtle">Naam bewaren</button>
+      <button id="del" class="subtle">Gegevens van deze voorstelling wissen</button>
+    </div>
+    <p class="small muted" id="runInfo"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Overzicht</h2>
+    <table class="data-table"><thead><tr><th>Gegeven</th><th>Waarde</th><th>Wat leer je eruit</th></tr></thead><tbody id="kpi"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>De vier vragen</h2>
+    <div id="questions" class="q-grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Drukke momenten</h2>
+    <p class="small muted">Per kwartier: telefoonbezoeken (geopend) en aanrakingen van de plasmabol.</p>
+    <table class="data-table"><thead><tr><th>Tijd</th><th>Telefoon</th><th></th><th>Plasmabol</th><th></th></tr></thead><tbody id="hours"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Delen van Breath tijdens het tekenen</h2>
+    <table class="data-table"><thead><tr><th>Deel</th><th>Bezoekers die toen tekenden</th><th></th></tr></thead><tbody id="parts"></tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Exporteren</h2>
+    <div class="actions"><button id="csvSessions" class="primary">Telefoonbezoeken CSV ↓</button><button id="csvTouches" class="subtle">Aanrakingen plasmabol CSV ↓</button></div>
+    <details class="test-disclosure"><summary>Alle telefoonbezoeken (ruwe tabel)</summary><div style="overflow:auto"><table class="data-table small" id="raw"></table></div></details>
+  </section>
+  <footer class="footer">V4 · Gegevens · vernieuwt vanzelf elke 10 seconden</footer>
+</main>
+<script type="module" src="./data.js"></script>
+</body>
+</html>

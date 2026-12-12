@@ -9,6 +9,8 @@ import { loadSettings, normalizeSettings, CHANNEL } from './engine/settings.mjs'
 import { loadLayout } from './output-layout.mjs';
 import { partColorsAt } from './engine/part-colors.mjs';
 import { Trails } from './engine/trails.mjs';
+import { Gestures } from './engine/gestures.mjs';
+import { Recorder } from './engine/data.mjs';
 import { InstallationLink } from './phone/link.mjs';
 import { log } from './engine/log.mjs';
 import { Pair, isPair } from './pair.mjs';
@@ -36,7 +38,15 @@ if (pair) {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('pairGo').style.display = 'grid'; });
   addEventListener('pagehide', () => pair.close());
 }
-window.__env4 = { get renderer() { return renderer; }, get settings() { return settings; }, get pair() { return pair; }, get trails() { return trails; } }; // voor diagnose in de console
+else if (window.opener) {
+  // Eén projector (of proef op dit scherm), geopend vanuit het dashboard: één klik = volledig scherm + geluid.
+  const go = $('pairGo'); go.querySelector('div').firstChild.textContent = 'Klik hier';
+  go.querySelector('small').textContent = 'Zet het beeld op volledig scherm en start het geluid.';
+  go.style.display = 'grid';
+  go.onclick = () => { document.documentElement.requestFullscreen().catch(() => {}); play(); go.style.display = 'none'; };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) go.style.display = 'grid'; });
+}
+window.__env4 = { get renderer() { return renderer; }, get settings() { return settings; }, get pair() { return pair; }, get trails() { return trails; }, get recorder() { return recorder; }, get phones() { return phones; } }; // voor diagnose in de console
 
 // ---------- Audio ----------
 audio.volume = settings.volume;
@@ -45,7 +55,7 @@ async function play() {
   try { await audio.play(); $('start').style.display = 'none'; }
   catch { $('start').style.display = 'grid'; }
 }
-$('start').onclick = () => play();
+$('start').onclick = () => { play(); if (!pair && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }; // één projector: meteen ook volledig scherm
 audio.addEventListener('error', () => { error('Audio kon niet laden'); setTimeout(() => { audio.load(); if (wantPlay) play(); }, 2000); });
 // Waakhond: speelt de audio onverwacht niet meer terwijl dat wel zou moeten, probeer opnieuw.
 setInterval(() => { if (wantPlay && audio.paused && $('start').style.display !== 'grid') { log('audio-restart'); play(); } }, 2000);
@@ -54,23 +64,48 @@ setInterval(() => { if (wantPlay && audio.paused && $('start').style.display !==
 const detection = new DetectionClient(data => {
   lastDetection = data;
   if (data.rays && renderer) { renderer.setRays(data.rays, data.raysN); raysAt = performance.now(); }
+  if (data.mask && detection.previewImg) {
+    const r = data.results?.[settings.detection.method];
+    channel.postMessage({ type: 'preview', img: detection.previewImg, mask: data.mask, N: data.N || 160,
+      score: r?.score ?? null, on: r?.on ?? null, state: r?.state ?? '' });
+  }
 });
+detection.lockWanted = settings.detection.lockExposure !== false;
+detection.exposureFactor = settings.detection.exposure ?? 0.5;
 if (settings.detection.enabled) detection.start();
 
 // ---------- Telefoons ----------
 // Bezoekers tekenen op hun telefoon (4G); de sporen komen via een openbare berichtendienst binnen.
 // Geen internet = geen telefoonsporen; de rest van de installatie werkt gewoon offline verder.
 const trails = new Trails();
+const recorder = new Recorder();      // onderzoeksgegevens per voorstelling (gebundeld weggeschreven)
+const gestures = new Gestures(trails); // extra effecten A–E (standaard uit)
 let phones = null;
 const ANSWERS = 'env4-answers';
+// Hoeveel bezoekers tekenden tegelijk met deze bezoeker (maximum), voor het antwoord in de CSV.
+const together = new Map();
+setInterval(() => {
+  const ids = new Set(); const t = performance.now();
+  for (const s of trails.strokes.values()) { const p = s.pts.at(-1); if (p && t - p.t < 3000) ids.add(s.id.slice(0, 16)); }
+  for (const id of ids) together.set(id, Math.max(together.get(id) || 0, ids.size));
+  if (together.size > 2000) together.clear();
+}, 500);
 function storeAnswer(m) {
   if (!m || typeof m.id !== 'string' || typeof m.a !== 'object') return false;
   let all; try { all = JSON.parse(localStorage.getItem(ANSWERS)) || []; } catch { all = []; }
-  if (all.some(x => x.id === m.id && x.n === m.n)) return true; // al bewaard (opnieuw verstuurd)
+  const same = all.findIndex(x => x.id === m.id.slice(0, 16) && x.n === m.n); // opnieuw verstuurd of aangepast antwoord
   const a = {}; for (const [k, v] of Object.entries(m.a).slice(0, 30)) a[String(k).slice(0, 40)] = String(v).slice(0, 400);
-  all.push({ id: m.id.slice(0, 16), n: m.n, t: new Date().toISOString(), c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '', a });
+  a.tegelijk = String(together.get(m.id.slice(0, 16)) || 0);
+  const row = { id: m.id.slice(0, 16), n: m.n, t: new Date().toISOString(), c: /^#[0-9a-f]{6}$/i.test(m.c) ? m.c : '', a };
+  if (same >= 0) { row.t = all[same].t; all[same] = row; } else all.push(row);
   try { localStorage.setItem(ANSWERS, JSON.stringify(all)); } catch {}
-  log('phone-answer'); return true;
+  if (same < 0) log('phone-answer'); return true;
+}
+// Huidige kleuren (per deel, al gemengd) als '#RRGGBB' voor de achtergrond op de telefoons.
+const toHex = rgb => '#' + rgb.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+function currentHex() {
+  const pc = partColorsAt(settings, audio.currentTime || 0);
+  return pc ? { blue: toHex(pc.blue), orange: toHex(pc.orange), yellow: toHex(pc.yellow) } : { blue: settings.colors.blue, orange: settings.colors.orange, yellow: settings.colors.yellow };
 }
 function phonesOn(on) {
   if (on && !phones) {
@@ -78,7 +113,8 @@ function phonesOn(on) {
       phones = new InstallationLink((sub, data, reply) => {
         if (sub === 'draw') trails.add(data);
         else if (sub === 'answer' && storeAnswer(data)) reply(`ack/${data.id}`, { n: data.n });
-      });
+        else if (sub === 'session' && recorder.phone(data, together.get(String(data.sid).slice(0, 16)) || 0)) reply(`ack/${String(data.sid).slice(0, 16)}`, { sv: data.v });
+      }, () => ({ part: v.passage, c: currentHex() }));
     } catch (e) { error('Telefoonverbinding: ' + e.message); }
   } else if (!on && phones) { phones.close(); phones = null; }
 }
@@ -93,17 +129,24 @@ channel.onmessage = ({ data: m }) => {
     else if (m.cmd === 'pause') { wantPlay = false; audio.pause(); }
     else if (m.cmd === 'restart') { audio.currentTime = 0; play(); }
     else if (m.cmd === 'seek') audio.currentTime = Math.max(0, Math.min(audio.duration || 672, m.value));
-    else if (m.cmd === 'calibrate') { detection.calibrate(); log('calibrate'); }
+    else if (m.cmd === 'calibrate') { detection.recalibrate(); log('calibrate'); }
     else if (m.cmd === 'camera') m.value ? detection.start() : detection.stop();
     else if (m.cmd === 'reload') location.reload();
+    else if (m.cmd === 'close') { pair?.close(); detection.stop(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); window.close(); }
+    else if (m.cmd === 'preview') detection.wantPreview(settings.detection.method);
   } else if (m.type === 'touch') manual = !!m.on;
 };
 addEventListener('storage', e => {
+  if (e.key === 'env4-lab-roi') detection.roiChanged();
   if (e.key === 'env4-settings') applySettings(loadSettings());
   if (e.key === 'env4-output-layout') layout = loadLayout();
 });
 function applySettings(s) {
   settings = normalizeSettings(s); audio.volume = settings.volume;
+  if ((settings.detection.exposure ?? 0.5) !== detection.exposureFactor) { // wachten tot de schuifregelaar stilstaat
+    detection.exposureFactor = settings.detection.exposure ?? 0.5; clearTimeout(applySettings.t); applySettings.t = setTimeout(() => detection.recalibrate(), 800);
+  }
+  if (detection.lockWanted !== (settings.detection.lockExposure !== false)) { detection.lockWanted = settings.detection.lockExposure !== false; detection.recalibrate(); }
   if (settings.detection.enabled && !detection.wanted) detection.start();
   if (!settings.detection.enabled && detection.wanted) detection.stop();
   phonesOn(settings.phones?.enabled);
@@ -116,6 +159,32 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.code === 'Space') manual = false; });
 addEventListener('pointerdown', e => { if ($('start').style.display !== 'grid' && !e.target.closest?.('#pairGo')) manual = true; });
 addEventListener('pointerup', () => { manual = false; });
+
+// ---------- Beveiliging: de witte vlek verdwijnt altijd als de bol niet meer aangeraakt wordt ----------
+// De detectie zet haar 'normaal' stil tijdens een aanraking. Blijft ze per ongeluk op 'aangeraakt' hangen
+// (bv. door een lichtverandering), dan zou ze daar nooit vanzelf uitkomen. Daarom twee extra regels:
+//  1. Het signaal zakt ver onder de piek van deze aanraking (de stralen bundelen niet meer) → loslaten.
+//  2. Een 'aanraking' die verdacht lang duurt → loslaten.
+// In beide gevallen wordt de camera daarna opnieuw gekalibreerd (5 s), zodat 'normaal' weer klopt.
+const MAX_HOLD_MS = 40000, DROP = 0.2, DROP_MS = 800; // getoetst op de metingen van 8 en 11 december: geen echte aanraking afgebroken
+const guard = { start: null, peak: 0, lowSince: null, released: false };
+function guarded(det, r, now) {
+  if (!det) { guard.start = null; guard.peak = 0; guard.lowSince = null; guard.released = false; return false; }
+  if (guard.released) return false;
+  guard.start ??= now;
+  const sc = Number.isFinite(r?.score) ? r.score : 0;
+  guard.peak = Math.max(guard.peak, sc);
+  if (guard.peak > 0 && sc < guard.peak * DROP && sc < 3) {
+    guard.lowSince ??= now;
+    if (now - guard.lowSince > DROP_MS) return guardRelease('signaal gezakt');
+  } else guard.lowSince = null;
+  if (now - guard.start > MAX_HOLD_MS) return guardRelease('te lang');
+  return true;
+}
+function guardRelease(why) {
+  guard.released = true; detection.calibrate(); log('touch-guard', { why });
+  return false;
+}
 
 // ---------- Frame ----------
 const v = { time: 0, sub: 0, bass: 0, mid: 0, flux: 0, rms: 0, dens: 0, onset: 0, flash: 0, seed: 0, brightness: 1, bassAvg: 0.5, kick: 0, zoomHit: 0, zoom: 0 };
@@ -158,14 +227,16 @@ function frame(now) {
     let det = false;
     if (settings.detection.enabled && lastDetection && detection.fresh) {
       const r = lastDetection.results?.[settings.detection.method];
-      det = !!(r?.touched && r?.calibrated); // pas na een kalibratie telt de detectie mee
-      if (det) human.setDirection(lastDetection.features?.theta, settings.human.mirror);
+      det = guarded(!!(r?.touched && r?.calibrated), r, now); // pas na een kalibratie telt de detectie mee; zie beveiliging
+      // Plek alleen bijwerken zolang de straal er echt staat (sterk signaal); bij het loslaten verdwijnt de straal
+      // eerst en wijst de richting naar een toevallige plek.
+      if (det && Number.isFinite(r?.score) && r.score >= (r.on ?? 3)) human.setDirection(lastDetection.features?.theta, settings.human.mirror, (settings.human.raysSize || 0.9) * 0.92);
     }
     if (det !== detected) { detected = det; }
     const contact = manual || detected;
     if (human.setContact(contact, now)) {
       if (contact) { touchStart = now; touchSource = manual ? 'manueel' : settings.detection.method; }
-      else if (touchStart !== null) { log('touch', { durationS: +((now - touchStart) / 1000).toFixed(2), source: touchSource }); touchStart = null; }
+      else if (touchStart !== null) { const d = (now - touchStart) / 1000; log('touch', { durationS: +d.toFixed(2), source: touchSource }); recorder.touch(d, touchSource); touchStart = null; }
     }
     const hl = human.update(now, dt, settings);
 
@@ -178,8 +249,18 @@ function frame(now) {
     const L = settings.layers;
     if (pair) canvas.style.width = layout.mode === 'continuous' ? '200vw' : '100vw'; // continuous: rechterhelft gaat naar B
     // Telefoonsporen tekenen en doorgeven (alleen zolang er iets zichtbaar is).
-    const trailsShown = settings.phones?.enabled && trails.draw(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9), v.time, dt);
-    if (trailsShown) renderer.setTrails(trails.canvas);
+    // Twee manieren: 'stroming' (lijnen volgen de vinger, via een richtingskaart) of 'roeren' (stromingsveld op de GPU).
+    const stir = settings.phones?.enabled && settings.phones.style === 'roeren';
+    const seg = stir ? trails.segments(now) : null;
+    const fieldActive = stir && now - (trails.lastStir ?? -1e9) < 12000; // na de tekening nog ~12 s laten doorwervelen
+    const trailsShown = settings.phones?.enabled && !stir && trails.draw(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9), v.time, dt);
+    if (trailsShown) renderer.setTrails(trails.canvas, trails.dir);
+    // Extra effecten A–E: alleen rekenen als er minstens één aan staat.
+    const fx = settings.phones?.enabled ? (settings.phones.fx || {}) : {};
+    const fxOn = fx.presence || fx.tap || fx.gust || fx.charge;
+    const gestOn = fxOn && gestures.update(now, fx);
+    const spoorShown = !!fx.trace && settings.phones?.enabled && gestures.drawSpoor(now, (renderer.size ? +renderer.size.split('x')[0] / +renderer.size.split('x')[1] : 16 / 9));
+    if (spoorShown) renderer.setSpoor(gestures.canvas);
     renderer.render({
       time: v.time, fade: s.fade, brightness: v.brightness * pulse,
       colors: partColorsAt(settings, t),
@@ -198,7 +279,10 @@ function frame(now) {
       // Stralen: vloeiend mengen tussen de camerabeelden (15 per seconde); zonder camera niets.
       rays: (settings.detection.enabled && detection.fresh ? 1 : 0) * settings.human.rays * (settings.human.raysIdle + (1 - settings.human.raysIdle) * Math.min(1, hl)),
       raysMix: Math.min(1, (now - raysAt) / 70),
-      trails: trailsShown ? (settings.phones.strength ?? 1) : 0
+      trails: trailsShown ? (settings.phones.strength ?? 1) : 0,
+      gestures: gestOn ? gestures : null, spoor: spoorShown ? (settings.phones.strength ?? 1) : 0,
+      field: fieldActive ? (settings.phones.strength ?? 1) : 0, fieldActive, segs: seg?.segs, segN: seg?.n || 0,
+      fieldDecay: Math.exp(-dt / 2.2), fieldAdvect: 0.9 * dt
     }, layout, settings);
     pair?.copy(layout); // meteen kopiëren, in hetzelfde frame
     v.passage = s.name; v.human = hl;
@@ -212,9 +296,10 @@ setInterval(() => {
   const status = {
     type: 'status', fps, time: audio.currentTime || 0, duration: audio.duration || 672, playing: !audio.paused,
     needsClick: $('start').style.display === 'grid', passage: v.passage, human: v.human || 0, contact: human.contact, touches: human.count,
-    camera: detection.status, detection: settings.detection.enabled ? (detection.fresh ? (r?.calibrated ? (r?.state ?? '—') : 'niet gekalibreerd') : 'geen beeld') : 'uit',
+    camera: detection.status + (detection.stream && detection.exposure ? ` · belichting ${detection.exposure}` : ''), cameraCaps: detection.caps, detection: settings.detection.enabled ? (detection.fresh ? (r?.calibrated ? (r?.state ?? '—') : 'niet gekalibreerd') : 'geen beeld') : 'uit',
     method: settings.detection.method, resolution: renderer?.size, screen: pair ? `${pair.open_ ? 'projector A + B' : 'alleen projector A'}` : `${canvas.width}×${canvas.height}`,
     phones: { on: !!phones, link: phones?.connected || 0, of: phones?.clients.length || 0, drawing: trails.activeCount() },
+    full: !!document.fullscreenElement, pair: !!pair, bFull: !!(pair?.open_ && pair.win.document?.fullscreenElement),
     uptimeS: Math.round((Date.now() - startedAt) / 1000), errors
   };
   channel.postMessage(status);

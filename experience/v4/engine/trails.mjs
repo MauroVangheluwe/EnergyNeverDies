@@ -8,12 +8,18 @@ const LINE_LIFE = 10;       // s tot de lijn zelf weg is
 const TAU = 3.2;            // s: hoe snel de lijn uitdooft (lang en zacht)
 const MAX_POINTS = 6000;    // bovengrens over alle bezoekers samen
 const MAX_PARTICLES = 700;
+const GLOW = [[22, 0.45]]; // [lijndikte, helderheid]: alleen nog voor de kleurzweem van de bezoeker
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export class Trails {
   constructor() {
-    this.canvas = document.createElement('canvas');
-    this.ctx = this.canvas.getContext('2d');
+    // Twee canvassen: lijnen en partikels apart. Geen canvas-vervaging: die is traag en deed de beelden
+    // per seconde instorten zodra iemand tekende; de zachtheid komt uit brede lagen en de shader.
+    this.sharp = document.createElement('canvas'); this.sg = this.sharp.getContext('2d');
+    this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d');
+    this.sprites = new Map(); // vooraf getekende zachte lichtjes per kleur, voor de partikels
+    // Richtingskaart voor 'de stroming volgt de vinger': kleur = tekenrichting, dekking = sterkte.
+    this.dir = document.createElement('canvas'); this.dg = this.dir.getContext('2d');
     this.strokes = new Map();   // sleutel id:streep → { c, pts: [{x, y, t, spawn}], id, t0 }
     this.particles = [];        // { x, y, vx, vy, born, life, c, r }
     this.points = 0; this.empty = true;
@@ -37,10 +43,32 @@ export class Trails {
       // Kwam het pakket te laat (trage verbinding), dan niet in het verleden plaatsen maar meteen tonen.
       const t = Math.max(s.t0 + ms, now - 40);
       s.pts.push({ x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)), t,
-        spawn: Math.random() < 0.3 ? 1.5 + Math.random() * 3.5 : -1 }); // sommige punten worden later een partikel
+        spawn: -1 }); // sommige punten worden later een partikel
     });
+    if (m.e) s.ended = true;            // vinger losgelaten (voor de gebaren)
     this.points += pts.length;
     while (this.points > MAX_POINTS && this.strokes.size) { const [k, v] = this.strokes.entries().next().value; this.points -= v.pts.length; this.strokes.delete(k); }
+  }
+  /** Voor 'Energie roeren': de vingerbewegingen die sinds het vorige beeld afgespeeld zijn, als
+   *  [x, y, dx, dy] (0–1, y omhoog; richting × snelheid). Ruimt ook oude punten op. Max. 24 per beeld. */
+  segments(now) {
+    const out = [], prev = this.segAt ?? now - 16; this.segAt = now;
+    for (const [key, s] of this.strokes) {
+      let cut = 0; while (cut < s.pts.length - 1 && (now - s.pts[cut].t) / 1000 > 2) cut++;
+      if (cut) { s.pts.splice(0, cut); this.points -= cut; }
+      if (s.pts.length && (now - s.pts.at(-1).t) / 1000 > 3) { this.points -= s.pts.length; this.strokes.delete(key); continue; }
+      for (let i = 1; i < s.pts.length; i++) {
+        const b = s.pts[i]; if (b.t <= prev || b.t > now) continue;
+        const a = s.pts[i - 1], dt = Math.max(8, b.t - a.t) / 1000;
+        const dx = b.x - a.x, dy = a.y - b.y, l = Math.hypot(dx, dy); if (l < 1e-4) continue;
+        const speed = Math.min(1, Math.max(0.35, l / dt * 0.9)); // sneller tekenen = krachtiger roeren
+        out.push([b.x, 1 - b.y, dx / l * speed, dy / l * speed]);
+      }
+    }
+    if (out.length) this.lastStir = now;
+    const step = Math.max(1, out.length / 24), flat = new Float32Array(96); let n = 0;
+    for (let f = 0; f < out.length && n < 24; f += step, n++) flat.set(out[Math.floor(f)], n * 4);
+    return { segs: flat, n };
   }
   /** Aantal verschillende telefoons dat de laatste 3 s tekende. */
   activeCount(now = performance.now()) {
@@ -57,20 +85,20 @@ export class Trails {
   draw(now, aspect, time, dt = 1 / 60) {
     if (!this.strokes.size && !this.particles.length) { if (this.empty) return false; this.empty = true; }
     else this.empty = false;
-    const H = 180, W = Math.max(180, Math.round(H * aspect)), c = this.canvas, g = this.ctx;
-    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-    g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.clearRect(0, 0, W, H);
-    g.globalCompositeOperation = 'lighter'; g.lineCap = 'butt'; g.lineJoin = 'round';
+    const H = 180, W = Math.max(180, Math.round(H * aspect)), c = this.canvas, g = this.ctx, sc = this.sharp, sg = this.sg;
+    if (c.width !== W || c.height !== H) { c.width = sc.width = this.dir.width = W; c.height = sc.height = this.dir.height = H; }
+    const dg = this.dg; dg.globalCompositeOperation = 'source-over'; dg.globalAlpha = 1; dg.clearRect(0, 0, W, H);
+    dg.lineCap = 'round'; dg.lineWidth = 30;
+    sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, W, H);
+    sg.globalCompositeOperation = 'lighter'; sg.lineCap = 'round'; sg.lineJoin = 'round';
 
-    // 1 · Lijnen: zacht en vaag, afgevlakt met curves door de middens van de stukken.
-    g.filter = 'blur(6px)'; g.lineWidth = 18;
+    // 1 · Lijnen, scherp, afgevlakt met curves door de middens van de stukken.
     for (const [key, s] of this.strokes) {
       let cut = 0; while (cut < s.pts.length && (now - s.pts[cut].t) / 1000 > LINE_LIFE) cut++;
       if (cut) { s.pts.splice(0, cut); this.points -= cut; }
       if (!s.pts.length) { this.strokes.delete(key); continue; }
-      g.strokeStyle = s.c;
-      // Alleen punten die al 'afgespeeld' zijn.
-      let n = 0; while (n < s.pts.length && s.pts[n].t <= now) n++;
+      sg.strokeStyle = s.c;
+      let n = 0; while (n < s.pts.length && s.pts[n].t <= now) n++; // alleen al 'afgespeelde' punten
       const P = [];
       for (let i = 0; i < n; i++) {
         const q = s.pts[i], age = (now - q.t) / 1000;
@@ -78,28 +106,53 @@ export class Trails {
         const [x, y] = this.drift(q.x, q.y, age, time);
         P.push([x * W, y * H, Math.exp(-age / TAU)]);
       }
-      for (let i = 1; i < P.length; i++) {
-        const a = P[i - 1], b = P[i], alpha = 0.62 * b[2];
-        if (alpha < 0.008) continue;
-        // Kwadratische curve van midden tot midden: geen hoeken, geen overlappende uiteinden.
-        const m0 = i > 1 ? [(P[i - 2][0] + a[0]) / 2, (P[i - 2][1] + a[1]) / 2] : a;
-        const m1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        g.globalAlpha = alpha; g.beginPath(); g.moveTo(m0[0], m0[1]); g.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); g.stroke();
+      // Richting per stuk (afgevlakt over een paar punten) in de richtingskaart.
+      for (let i = 2; i < P.length; i += 2) {
+        const a = P[Math.max(0, i - 6)], b = P[Math.min(P.length - 1, i + 4)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); // over meer punten: rustiger richting
+        if (l < 0.5 || P[i][2] < 0.02) continue;
+        dg.strokeStyle = `rgb(${Math.round(127.5 + 127.5 * dx / l)},${Math.round(127.5 - 127.5 * dy / l)},0)`; // y omhoog, zoals de scène
+        dg.globalAlpha = Math.min(1, P[i][2] * 1.2);
+        dg.beginPath(); dg.moveTo(P[i - 2][0], P[i - 2][1]); dg.lineTo(b[0], b[1]); dg.stroke();
+      }
+      // Stukken met dezelfde helderheid (24 stappen) als één pad: weinig tekenopdrachten, geen pareltjes.
+      let i = 1;
+      while (i < P.length) {
+        const lv = Math.round(P[i][2] * 24) / 24; let j = i;
+        while (j + 1 < P.length && Math.round(P[j + 1][2] * 24) / 24 === lv) j++;
+        if (lv > 0.01) {
+          sg.beginPath();
+          const m0 = i > 1 ? [(P[i - 2][0] + P[i - 1][0]) / 2, (P[i - 2][1] + P[i - 1][1]) / 2] : P[i - 1];
+          sg.moveTo(m0[0], m0[1]);
+          for (let k = i; k <= j; k++) { const a = P[k - 1], b = P[k]; sg.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+          // Zachte gloed zonder vervaging: drie brede, doorschijnende lagen over elkaar.
+          for (const [w, a] of GLOW) { sg.lineWidth = w; sg.globalAlpha = a * lv; sg.stroke(); }
+        }
+        i = j + 1;
       }
     }
 
-    // 2 · Partikels: het spoor valt uiteen in enkele zwevende lichtjes die uitdoven.
-    g.filter = 'blur(1.5px)';
+    // 2 · Eindbeeld (de laatste verzachting gebeurt in de shader, op de grafische kaart).
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+    g.drawImage(sc, 0, 0);
+
+    // 3 · Partikels: vooraf getekende zachte lichtjes (geen vervaging per partikel).
+    g.globalCompositeOperation = 'lighter';
     this.particles = this.particles.filter(p => (now - p.born) / 1000 < p.life);
     for (const p of this.particles) {
       const age = (now - p.born) / 1000, k = age / p.life;
       p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.995; p.vy = p.vy * 0.995 - 0.002 * dt;
-      const fade = Math.min(1, age / 0.4) * (1 - k) * (1 - k);
-      g.globalAlpha = fade; g.fillStyle = p.c;
-      g.beginPath(); g.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = Math.min(1, age / 0.4) * (1 - k) * (1 - k);
+      const d = p.r * 6; g.drawImage(this.sprite(p.c), p.x * W - d / 2, p.y * H - d / 2, d, d);
     }
-    g.globalAlpha = 1; g.filter = 'none';
+    g.globalAlpha = 1;
     return true;
+  }
+  sprite(c) {
+    let s = this.sprites.get(c); if (s) return s;
+    s = document.createElement('canvas'); s.width = s.height = 32; const g = s.getContext('2d');
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.18, c); grad.addColorStop(0.5, c + '55'); grad.addColorStop(1, c + '00');
+    g.fillStyle = grad; g.fillRect(0, 0, 32, 32); this.sprites.set(c, s); return s;
   }
   spawn(q, age, time, c, now) {
     if (this.particles.length >= MAX_PARTICLES) return;

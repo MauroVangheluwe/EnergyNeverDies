@@ -20,7 +20,7 @@ const maskCanvas = $('mask'), mctx = maskCanvas.getContext('2d');
 const worker = new Worker(new URL('./detection/worker.mjs', import.meta.url), { type: 'module' });
 
 let stream = null, track = null, source = 'none', busy = false, lastSend = 0, timer = null;
-let roi = load('env4-lab-roi', { cx: 0.5, cy: 0.5, r: 0.2, excl: 0.19 });
+let roi = { ex: 0, ey: 0, ...load('env4-lab-roi', { cx: 0.5, cy: 0.5, r: 0.2, excl: 0.19 }) };
 let truth = false, truthSince = null, truthEvents = [], rows = [], perf = { worker: [], sent: [], preview: [] };
 const cards = {}, stats = {}, history = {};
 
@@ -111,14 +111,29 @@ function videoRect() {
   return { x: (cw - w) / 2, y: (ch - h) / 2, w, h, s, vw, vh };
 }
 let drag = null;
-preview.addEventListener('pointerdown', e => { drag = true; moveRoi(e); preview.setPointerCapture(e.pointerId); });
-preview.addEventListener('pointermove', e => { if (drag) moveRoi(e); });
-preview.addEventListener('pointerup', () => { drag = null; save('env4-lab-roi', roi); });
+// Slepen in het binnenste cirkeltje (of met Alt/Option ingedrukt) verplaatst het binnenste cirkeltje; elders de hele cirkel.
+function canvasPoint(e) { const b = preview.getBoundingClientRect(); return [(e.clientX - b.left) * preview.width / b.width, (e.clientY - b.top) * preview.height / b.height]; }
+function innerCenter() { const r = videoRect(), rr = roi.r * r.h; return [r.x + roi.cx * r.w + roi.ex * rr, r.y + roi.cy * r.h + roi.ey * rr, rr]; }
+preview.addEventListener('pointerdown', e => {
+  const [px, py] = canvasPoint(e), [ix, iy, rr] = innerCenter();
+  drag = e.altKey || Math.hypot(px - ix, py - iy) < Math.max(10, rr * roi.excl) ? 'inner' : 'roi';
+  if (drag === 'roi') moveRoi(e); else moveInner(e);
+  preview.setPointerCapture(e.pointerId);
+});
+preview.addEventListener('pointermove', e => { if (drag === 'roi') moveRoi(e); else if (drag === 'inner') moveInner(e); });
+preview.addEventListener('pointerup', () => { drag = null; save('env4-lab-roi', roi); sendGeometry(); });
+function moveInner(e) {
+  const [px, py] = canvasPoint(e), r = videoRect(), rr = roi.r * r.h;
+  const ex = (px - (r.x + roi.cx * r.w)) / rr, ey = (py - (r.y + roi.cy * r.h)) / rr, d = Math.hypot(ex, ey), max = 0.6;
+  roi.ex = d > max ? ex / d * max : ex; roi.ey = d > max ? ey / d * max : ey;
+}
+function sendGeometry() { worker.postMessage({ type: 'options', options: { exclusion: roi.excl, exclX: roi.ex, exclY: roi.ey } }); }
+$('resetInner')?.addEventListener('click', () => { roi.ex = 0; roi.ey = 0; save('env4-lab-roi', roi); sendGeometry(); });
 preview.addEventListener('wheel', e => {
   e.preventDefault();
   if (e.shiftKey) { roi.excl = Math.max(0, Math.min(0.6, roi.excl + Math.sign(e.deltaY) * 0.01)); $('excl').value = Math.round(roi.excl * 100); }
   else roi.r = Math.max(0.03, Math.min(0.5, roi.r * (1 + Math.sign(e.deltaY) * 0.03)));
-  worker.postMessage({ type: 'options', options: { exclusion: roi.excl } });
+  sendGeometry();
   save('env4-lab-roi', roi);
 }, { passive: false });
 function moveRoi(e) {
@@ -138,7 +153,7 @@ function drawPreview(now) {
   if (video.readyState >= 2) pctx.drawImage(video, r.x, r.y, r.w, r.h);
   const cx = r.x + roi.cx * r.w, cy = r.y + roi.cy * r.h, rr = roi.r * r.h;
   pctx.lineWidth = 2; pctx.strokeStyle = '#FF4A1C'; pctx.beginPath(); pctx.arc(cx, cy, rr, 0, Math.PI * 2); pctx.stroke();
-  pctx.setLineDash([4, 4]); pctx.strokeStyle = '#8b93a5'; pctx.beginPath(); pctx.arc(cx, cy, rr * roi.excl, 0, Math.PI * 2); pctx.stroke(); pctx.setLineDash([]);
+  pctx.setLineDash([4, 4]); pctx.strokeStyle = '#8b93a5'; pctx.beginPath(); pctx.arc(cx + roi.ex * rr, cy + roi.ey * rr, rr * roi.excl, 0, Math.PI * 2); pctx.stroke(); pctx.setLineDash([]);
   if (recorder) drawRecording();
 }
 requestAnimationFrame(drawPreview);
@@ -261,7 +276,7 @@ $('view').onchange = () => worker.postMessage({ type: 'options', options: { view
 for (const id of ['absThreshold', 'relPercentile', 'relMin', 'hue0', 'hue1', 'satMin']) $(id).onchange = sendOptions;
 function sendOptions() {
   worker.postMessage({ type: 'options', options: { absThreshold: +$('absThreshold').value, relPercentile: +$('relPercentile').value, relMin: +$('relMin').value,
-    hue: [+$('hue0').value, +$('hue1').value], satMin: +$('satMin').value, exclusion: roi.excl, view: $('view').value } });
+    hue: [+$('hue0').value, +$('hue1').value], satMin: +$('satMin').value, exclusion: roi.excl, exclX: roi.ex, exclY: roi.ey, view: $('view').value } });
 }
 $('excl').value = Math.round(roi.excl * 100);
 $('excl').onchange = () => { roi.excl = Math.max(0, Math.min(60, +$('excl').value)) / 100; save('env4-lab-roi', roi); sendOptions(); };

@@ -15,12 +15,16 @@
   </div>
 
   <div class="toolbar">
-    <button id="openOutput" class="primary">Open projectie →</button>
+    <button id="showStart" class="primary big">▶ Start voorstelling</button>
+    <button id="saveFinal" class="subtle">Vastzetten als finaal</button>
+    <a href="./data.html" target="_blank"><button class="subtle">Gegevens ↗</button></a>
+    <button id="openOutput">Open projectie →</button>
     <button id="openHere" class="subtle">Projectie op dit scherm (proef)</button>
     <button id="closeOutput" class="subtle">Sluit projectie</button>
     <span id="outputState" class="status" role="status">Projectie dicht</span>
   </div>
   <p id="message" role="status"></p>
+  <ol id="showSteps" class="show-steps" hidden></ol>
 
   <section class="panel">
     <h2>Status</h2>
@@ -73,9 +77,11 @@
     <h2>Human Energy</h2>
     <div class="option-row"><label><input id="h-enabled" type="checkbox"> Interactie aan</label>
       <button id="testTouch" class="primary">Houd ingedrukt = test-aanraking</button></div>
+    <div class="option-row"><label>Kleur van de vlek <input id="h-color" type="color"></label>
+      <span class="small muted">Geldt als Kleuren per deel uit staat; anders heeft elk deel een eigen kleur (onderaan).</span></div>
     <div class="slider-row"><label for="h-strength">Sterkte</label><input id="h-strength" type="range" min="0" max="1.5" step="0.01"><output></output></div>
     <div class="slider-row"><label for="h-deform">Vervorming</label><input id="h-deform" type="range" min="0" max="2" step="0.01"><output></output></div>
-    <div class="slider-row"><label for="h-decay">Uitdooftijd (s)</label><input id="h-decay" type="range" min="1" max="15" step="0.5"><output></output></div>
+    <div class="slider-row"><label for="h-decay">Uitdooftijd (s)</label><input id="h-decay" type="range" min="0.3" max="6" step="0.1"><output></output></div>
     <h3 style="margin-top:14px">Stralen uit de bol</h3>
     <p class="small muted">De stralen die de camera in de plasmabol ziet, groot in het midden van het beeld. Werkt alleen als de camera aan staat.</p>
     <div class="slider-row"><label for="h-rays">Sterkte stralen</label><input id="h-rays" type="range" min="0" max="2" step="0.01"><output></output></div>
@@ -95,8 +101,19 @@
         <option value="M4">E · Kleur van het plasma</option><option value="M5">F · Combinatie</option>
       </select>
       <label><input id="h-mirror" type="checkbox"> Richting spiegelen</label>
+      <label><input id="d-lock" type="checkbox"> Belichting vastzetten</label>
     </div>
-    <p class="small muted">Kies de methode die in het Detection Lab het best scoorde. De camera kalibreert automatisch bij het starten van de projectie: raak de bol de eerste 15 seconden niet aan. Sluit het Detection Lab voor de voorstelling, anders gebruiken twee pagina's dezelfde camera.</p>
+    <div class="option-row"><label><input id="d-preview" type="checkbox"> Toon camerabeeld</label>
+      <span class="small muted">Live uit de projectie, met dezelfde camera-instellingen.</span></div>
+    <div id="pvBox" class="pv-box" hidden>
+      <figure><canvas id="pvCam" width="160" height="160"></canvas><figcaption class="small muted">Camera</figcaption></figure>
+      <figure><canvas id="pvMask" width="160" height="160"></canvas><figcaption class="small muted">Detectie: wit = telt als plasma</figcaption></figure>
+      <div class="pv-score"><span class="mono small muted">Signaal</span><strong id="pvScore">—</strong>
+        <div class="pv-bar"><i id="pvBar"></i><b id="pvOn"></b></div><span id="pvState" class="small muted"></span></div>
+    </div>
+    <div class="slider-row"><label for="d-exposure">Camera-helderheid</label><input id="d-exposure" type="range" min="0.1" max="1.2" step="0.05"><output></output></div>
+    <p class="small muted">1 = zoals de camera het zelf zou doen. Lager = donkerder camerabeeld: de stralen worden scherpe lijnen in plaats van één witte vlek. Na het verschuiven kalibreert de camera vanzelf opnieuw (raak de bol even niet aan). <span id="dCaps" class="mono"></span></p>
+    <p class="small muted">Belichting vastzetten: bij het starten en bij elke kalibratie stelt de camera zich één keer in op het licht van dat moment en blijft daarna vast, zodat ze niet meeschommelt met de projectie. Kalibreer dus opnieuw als het licht in de zaal verandert. Kies de methode die in het Detection Lab het best scoorde. De camera kalibreert automatisch bij het starten van de projectie: raak de bol de eerste 15 seconden niet aan. Sluit het Detection Lab voor de voorstelling, anders gebruiken twee pagina's dezelfde camera.</p>
   </section>
 
   <section class="panel">
@@ -128,9 +145,18 @@
     <div class="status-grid">
       <div><span class="mono small muted">Verbinding</span><strong id="phLink">—</strong></div>
       <div><span class="mono small muted">Nu aan het tekenen</span><strong id="phDrawing">—</strong></div>
-      <div><span class="mono small muted">Antwoorden</span><strong id="phAnswers">—</strong></div>
+      <div><span class="mono small muted">Deze voorstelling</span><strong id="phAnswers">—</strong></div>
     </div>
-    <div class="slider-row"><label for="ph-strength">Sterkte lichtsporen</label><input id="ph-strength" type="range" min="0" max="2" step="0.01"><output></output></div>
+    <div class="option-row"><span class="label">Hoe reageert het beeld</span>
+      <button data-phstyle="stroming">Stroming volgt de vinger</button><button data-phstyle="roeren">Energie roeren</button></div>
+    <div class="option-row"><span class="label">Extra effecten (test)</span>
+      <label><input type="checkbox" data-fx="presence"> A · Aanwezigheid</label>
+      <label><input type="checkbox" data-fx="tap"> B · Tik = golf</label>
+      <label><input type="checkbox" data-fx="gust"> C · Veeg = windstoot</label>
+      <label><input type="checkbox" data-fx="charge"> D · Vasthouden = opladen</label>
+      <label><input type="checkbox" data-fx="trace"> E · Jouw spoor</label></div>
+    <p class="small muted">Komen bovenop de gekozen reactie en zijn standaard uit. Bevalt een combinatie, klik dan op 'Vastzetten als finaal'. A: het veld buigt om de vinger · B: een korte tik stuurt een golf · C: snel vegen blaast de vonken mee · D: vinger stilhouden laadt op, loslaten spat uiteen · E: je lijn blijft even staan als vonken in jouw kleur.</p>
+    <div class="slider-row"><label for="ph-strength">Sterkte</label><input id="ph-strength" type="range" min="0" max="2" step="0.01"><output></output></div>
     <div class="phone-qr">
       <div id="qr" class="qr" aria-label="QR-code naar de telefoonpagina"></div>
       <div>
@@ -138,7 +164,7 @@
         <input id="phUrl" class="wide mono small" type="url">
         <div class="actions"><button id="phPrint" class="primary">QR-bordje afdrukken</button>
           <a id="phTest" target="_blank"><button class="subtle">Telefoonpagina openen ↗</button></a></div>
-        <div class="actions"><button id="phCsv" class="subtle">Antwoorden CSV ↓</button><button id="phClear" class="subtle">Antwoorden wissen</button></div>
+        <div class="actions"><a href="./data.html" target="_blank"><button class="primary">Gegevens bekijken ↗</button></a><button id="phCsv" class="subtle">Oude antwoorden CSV ↓</button></div>
         <p class="small muted">De vragen pas je aan in <span class="mono">experience/v4/phone/questions.js</span>; daarna opnieuw publiceren op GitHub.</p>
       </div>
     </div>
@@ -154,6 +180,7 @@
       <span><b>Achtergrond</b> · blauw veld · reageert op de diepe tonen en het volume</span>
       <span><b>Stroming</b> · oranje lijnen · reageert op de middentonen en klankaanzetten</span>
       <span><b>Vonken</b> · geel · reageren op de beats</span>
+      <span><b>Mens</b> · witte vlek en stralen · reageert op de plasmabol</span>
     </div>
     <div id="parts" class="parts"></div>
   </section>

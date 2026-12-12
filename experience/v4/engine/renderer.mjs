@@ -2,7 +2,7 @@
 //  1. Sparks (halve resolutie, met geheugen voor lichtsporen)
 //  2. Scène (interne resolutie, alle lagen in één shader)
 //  3. Output per projector (alleen kopiëren, spiegelen of draaien)
-import { vertex, sparksFragment, sceneFragment, outputFragment } from './shaders.mjs';
+import { vertex, sparksFragment, sceneFragment, outputFragment, fieldFragment } from './shaders.mjs';
 import { outputPlan, outputCount } from '../output-layout.mjs';
 
 const hex = h => h.slice(1).match(/../g).map(v => parseInt(v, 16) / 255);
@@ -28,6 +28,7 @@ export class Renderer {
     this.sparks = this.program(sparksFragment);
     this.scene = this.program(sceneFragment);
     this.output = this.program(outputFragment);
+    this.fieldProg = this.program(fieldFragment); this.fieldFlip = 0; this.fieldOn = false;
     this.targets = null; this.size = null; this.flip = 0;
     // Stralen: twee kleine textures (vorige en nieuwste camerabeeld) om vloeiend tussen te mengen.
     this.rays = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -36,18 +37,40 @@ export class Renderer {
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array(1)); return t; });
     this.raysNewest = 1;
+    this.spoor = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.spoor);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     // Lichtsporen van telefoons (2D-canvas, elke frame bijgewerkt zolang er iets te tonen is).
     this.trails = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.trails);
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    this.dirTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.dirTex);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
-  /** Nieuwe inhoud van het sporen-canvas. */
-  setTrails(canvas) {
+  /** E · jouw spoor (2D-canvas). */
+  setSpoor(canvas) {
+    if (this.lost) return;
+    const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.spoor);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+  fx(p, u) {
+    const gl = this.gl, g = u.gestures;
+    gl.uniform1f(p.u.uFingN, g ? g.nF : 0); gl.uniform1f(p.u.uEvtN, g ? g.nE : 0);
+    if (g) { gl.uniform4fv(p.u.uFing, g.fing); gl.uniform4fv(p.u.uEvt, g.evt); gl.uniform4fv(p.u.uEvtD, g.evtD); }
+  }
+  /** Nieuwe inhoud van de sporen- en richtingscanvassen. */
+  setTrails(canvas, dir) {
     if (this.lost) return;
     const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.trails);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    if (dir) { gl.bindTexture(gl.TEXTURE_2D, this.dirTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dir); }
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
   /** Nieuw stralenbeeld van de camera (M×M, 0–255). */
@@ -99,6 +122,11 @@ export class Renderer {
       this.freeTargets();
       // 8-bit buffers overal: werkt op elke GPU; de sparks-buffer slaat waarden geschaald op.
       this.targets = [this.target(sw, sh, false), this.target(sw >> 1, sh >> 1, false), this.target(sw >> 1, sh >> 1, false)];
+      // Stromingsveld (Energie roeren): klein, half-float waar mogelijk (vloeiender uitdoven), anders 8-bit.
+      const fw = 224, fh = Math.max(36, Math.round(fw / (sw / sh)));
+      this.targets.push(this.target(fw, fh, true), this.target(fw, fh, true));
+      for (const t of this.targets.slice(3)) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.clearColor(.5, .5, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+      this.gl.clearColor(0, 0, 0, 1); this.fieldOn = false;
       this.size = key;
     }
     return { sw, sh, aspect: sw / sh, n };
@@ -119,8 +147,22 @@ export class Renderer {
     gl.uniform2f(p.u.uAspect, aspect, 1); gl.uniform1f(p.u.uTime, u.time);
     gl.uniform1f(p.u.uDensity, u.sparksDensity); gl.uniform1f(p.u.uFlash, u.flash); gl.uniform1f(p.u.uFlux, u.flux);
     gl.uniform1f(p.u.uDecay, u.sparksDecay); gl.uniform1f(p.u.uSpeed, u.speedState); gl.uniform1f(p.u.uHuman, u.human);
-    gl.uniform1f(p.u.uSeed, u.seed); gl.uniform1f(p.u.uPx, 2 / write.h); gl.uniform2f(p.u.uHumanPos, u.humanX * aspect, u.humanY);
+    this.fx(p, u);
+    gl.uniform1f(p.u.uSeed, u.seed); gl.uniform1f(p.u.uPx, 2 / write.h); gl.uniform2f(p.u.uHumanPos, u.humanX, u.humanY);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // 1b · Stromingsveld, alleen zolang er geroerd wordt of nog iets nawervelt
+    const [, , , fA, fB] = this.targets;
+    let fieldTex = fA.tex;
+    if (u.fieldActive) {
+      const fr = this.fieldFlip ? fB : fA, fw_ = this.fieldFlip ? fA : fB; this.fieldFlip ^= 1;
+      p = this.fieldProg; this.bind(p); gl.bindFramebuffer(gl.FRAMEBUFFER, fw_.fbo); gl.viewport(0, 0, fw_.w, fw_.h);
+      this.tex(0, fr.tex, p.u.uPrev);
+      gl.uniform2f(p.u.uTexel, 1 / fw_.w, 1 / fw_.h); gl.uniform1f(p.u.uAspectF, aspect);
+      gl.uniform1f(p.u.uDecay, u.fieldDecay); gl.uniform1f(p.u.uAdvect, u.fieldAdvect); gl.uniform1f(p.u.uRadius, 0.07);
+      gl.uniform1f(p.u.uSegN, u.segN || 0); if (u.segN) gl.uniform4fv(p.u.uSeg, u.segs);
+      gl.drawArrays(gl.TRIANGLES, 0, 6); fieldTex = fw_.tex; this.fieldOn = true;
+    } else if (this.fieldOn) fieldTex = (this.fieldFlip ? fB : fA).tex; // laatst geschreven veld
 
     // 2 · Scène
     p = this.scene; this.bind(p); gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fbo); gl.viewport(0, 0, sw, sh);
@@ -132,10 +174,13 @@ export class Renderer {
     gl.uniform1f(p.u.uMid, u.mid); gl.uniform1f(p.u.uOnset, u.onset); gl.uniform1f(p.u.uFlux, u.flux);
     const pc = u.colors; // kleuren per deel (al gemengd), anders de vaste kleuren
     gl.uniform3f(p.u.uBlue, ...(pc?.blue ?? hex(settings.colors.blue))); gl.uniform3f(p.u.uOrange, ...(pc?.orange ?? hex(settings.colors.orange)));
-    gl.uniform3f(p.u.uYellow, ...(pc?.yellow ?? hex(settings.colors.yellow))); gl.uniform3f(p.u.uWhite, ...hex(settings.colors.human));
-    gl.uniform1f(p.u.uHuman, u.human); gl.uniform1f(p.u.uDeform, settings.human.deform); gl.uniform2f(p.u.uHumanPos, u.humanX * aspect, u.humanY);
+    gl.uniform3f(p.u.uYellow, ...(pc?.yellow ?? hex(settings.colors.yellow))); gl.uniform3f(p.u.uWhite, ...(pc?.human ?? hex(settings.colors.human)));
+    gl.uniform1f(p.u.uHuman, u.human); gl.uniform1f(p.u.uDeform, settings.human.deform); gl.uniform2f(p.u.uHumanPos, u.humanX, u.humanY);
     this.tex(1, this.rays[this.raysNewest ^ 1], p.u.uRaysA); this.tex(2, this.rays[this.raysNewest], p.u.uRaysB);
     this.tex(3, this.trails, p.u.uTrails); gl.uniform1f(p.u.uTrailsW, u.trails || 0);
+    this.tex(4, this.dirTex, p.u.uDir); gl.uniform1f(p.u.uTrailMode, settings.phones?.style === 'roeren' ? 2 : 1);
+    this.tex(5, fieldTex, p.u.uField); gl.uniform1f(p.u.uFieldW, u.field || 0);
+    this.tex(6, this.spoor, p.u.uSpoor); gl.uniform1f(p.u.uSpoorW, u.spoor || 0); this.fx(p, u);
     gl.uniform1f(p.u.uRaysMix, u.raysMix ?? 1); gl.uniform1f(p.u.uRays, u.rays || 0);
     gl.uniform1f(p.u.uRaysSize, settings.human.raysSize || 0.9); gl.uniform1f(p.u.uRaysMirror, settings.human.mirror ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);

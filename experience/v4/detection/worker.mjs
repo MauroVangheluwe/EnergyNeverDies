@@ -7,7 +7,9 @@ let geometry = null, canvas = null, ctx = null, methods = createMethods(), lastN
 let options = { N: 160, exclusion: 0.19, absThreshold: 220, relPercentile: 0.97, relMin: 40, hue: [200, 350], satMin: 0.3, valMin: 0.25, view: 'M1' };
 
 function ensure(N) {
-  if (!geometry || geometry.N !== N || geometry.exclusion !== options.exclusion) geometry = createGeometry(N, options.exclusion);
+  const ex = options.exclX || 0, ey = options.exclY || 0;
+  if (!geometry || geometry.N !== N || geometry.exclusion !== options.exclusion || geometry.ex !== ex || geometry.ey !== ey)
+    geometry = createGeometry(N, options.exclusion, undefined, undefined, ex, ey);
   if (!canvas || canvas.width !== N) { canvas = new OffscreenCanvas(N, N); ctx = canvas.getContext('2d', { willReadFrequently: true }); }
 }
 

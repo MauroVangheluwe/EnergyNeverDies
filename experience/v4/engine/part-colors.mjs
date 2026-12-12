@@ -14,22 +14,25 @@ export const PARTS = [
   { name: 'Uitademen', start: 637, sound: 'afbouw naar stilte' }
 ];
 
+// Mens (11 december): kleur van de witte vlek en de stralen uit de bol, per deel gekozen als contrast met de drie
+// andere kleuren (warm tegenover koel, licht tegenover diep):
+// 1 lichtaqua · 2 zacht amber · 3 lichtlime · 4 koraal · 5 goud · 6 zuurgeel · 7 ijscyaan · 8 mint.
 // Voorstel (10 december). Deel 1 houdt de oorspronkelijke Demo2-kleuren; elk volgend deel krijgt een eigen,
 // samenhangende set die past bij wat je hoort. Achtergrond = donkere basis, stroming = contrastlijn, vonken = accent.
 export const PART_COLORS_VERSION = 2;
 export const DEFAULT_PART_COLORS = [
-  { blue: '#1345CF', orange: '#FF4A1C', yellow: '#FFD52B' }, // 1 Sluimer: Demo2, de oorspronkelijke kleuren
-  { blue: '#0E57C2', orange: '#9FF0FF', yellow: '#F2FBFF' }, // 2 Eerste adem: lucht en wind, ijsblauw en wit
-  { blue: '#2B22A8', orange: '#B05CFF', yellow: '#FFB8E8' }, // 3 Inhouden: ingehouden adem, indigo en violet
-  { blue: '#0A6E8F', orange: '#19E0B5', yellow: '#FFE2A0' }, // 4 Tweede golf: golf en water, diep teal en turkoois
-  { blue: '#23409E', orange: '#FF7DB8', yellow: '#A8ECFF' }, // 5 Zweven: schemering, nachtblauw met roze en aqua
-  { blue: '#4A16B8', orange: '#FF2E88', yellow: '#2EE6FF' }, // 6 Motor: elektrisch, violet, magenta en cyaan
-  { blue: '#8A1240', orange: '#FF5A1F', yellow: '#FFD84A' }, // 7 Volle energie: vuur, wijnrood, oranje en goud
-  { blue: '#1838A0', orange: '#8E9BFF', yellow: '#FFD9A8' }  // 8 Uitademen: rust, zacht lavendel, warm licht
+  { blue: '#1345CF', orange: '#FF4A1C', yellow: '#FFD52B', human: '#B8FFF4' }, // 1 Sluimer: Demo2, de oorspronkelijke kleuren
+  { blue: '#0E57C2', orange: '#9FF0FF', yellow: '#F2FBFF', human: '#FFB36B' }, // 2 Eerste adem: lucht en wind, ijsblauw en wit
+  { blue: '#2B22A8', orange: '#B05CFF', yellow: '#FFB8E8', human: '#E6FF8A' }, // 3 Inhouden: ingehouden adem, indigo en violet
+  { blue: '#0A6E8F', orange: '#19E0B5', yellow: '#FFE2A0', human: '#FF7A8A' }, // 4 Tweede golf: golf en water, diep teal en turkoois
+  { blue: '#23409E', orange: '#FF7DB8', yellow: '#A8ECFF', human: '#FFD45E' }, // 5 Zweven: schemering, nachtblauw met roze en aqua
+  { blue: '#4A16B8', orange: '#FF2E88', yellow: '#2EE6FF', human: '#F4FF7A' }, // 6 Motor: elektrisch, violet, magenta en cyaan
+  { blue: '#8A1240', orange: '#FF5A1F', yellow: '#FFD84A', human: '#9FF4FF' }, // 7 Volle energie: vuur, wijnrood, oranje en goud
+  { blue: '#1838A0', orange: '#8E9BFF', yellow: '#FFD9A8', human: '#A6FFD9' }  // 8 Uitademen: rust, zacht lavendel, warm licht
 ];
 
 const TRANSITION = 20; // seconden
-const KEYS = ['blue', 'orange', 'yellow'];
+const KEYS = ['blue', 'orange', 'yellow', 'human'];
 const toLin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toSrgb = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 const hexLin = h => h.slice(1).match(/../g).map(v => toLin(parseInt(v, 16) / 255));
@@ -47,7 +50,7 @@ export function partColorsAt(settings, t) {
   // Einde → begin (loop): het beeld is daar uitgedoofd, dus geen overgang nodig.
   const out = {};
   for (const k of KEYS) {
-    const a = hexLin(sets[i][k]), b = hexLin(sets[j][k]);
+    const a = hexLin(sets[i][k] || DEFAULT_PART_COLORS[i][k]), b = hexLin(sets[j][k] || DEFAULT_PART_COLORS[j][k]);
     out[k] = a.map((v, n) => toSrgb(v + (b[n] - v) * w));
   }
   return out;

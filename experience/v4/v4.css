@@ -53,7 +53,7 @@ input[type=color]{width:42px;height:28px;border:1px solid var(--ink);padding:0;b
 .part-legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 6px}
 .parts{display:grid;gap:4px}
 .parts.off{opacity:.45}
-.part{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(3,auto) auto;align-items:center;gap:14px;padding:8px 10px;border:1px solid transparent;border-radius:6px}
+.part{display:grid;grid-template-columns:minmax(200px,1.4fr) repeat(4,auto) auto;align-items:center;gap:14px;padding:8px 10px;border:1px solid transparent;border-radius:6px}
 .part:nth-child(odd){background:rgba(0,0,0,.03)}
 .part.now{border-color:var(--ink)}
 .part-name{display:grid;gap:2px}
@@ -64,3 +64,33 @@ input[type=color]{width:42px;height:28px;border:1px solid var(--ink);padding:0;b
 .phone-qr{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;margin-top:12px}
 .qr svg{display:block;border:1px solid #ddd}
 .phone-qr input.wide{width:100%;margin:4px 0 10px}
+
+/* Camerabeeld in het dashboard */
+.pv-box{display:flex;gap:18px;align-items:flex-start;margin:10px 0 14px;flex-wrap:wrap}
+.pv-box[hidden]{display:none}
+.pv-box figure{margin:0}
+.pv-box canvas{width:220px;height:220px;border-radius:50%;background:#000;display:block;image-rendering:auto}
+.pv-score{display:grid;gap:6px;min-width:200px;padding-top:6px}
+.pv-score strong{font-size:28px}
+.pv-bar{position:relative;height:10px;border-radius:5px;background:#eee;overflow:visible}
+.pv-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#9aa}
+.pv-bar i.hot{background:#e8542b}
+.pv-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111}
+
+/* Start voorstelling */
+button.big{font-size:17px;padding:14px 26px}
+.show-steps{margin:10px 0 18px;padding:14px 18px 14px 38px;border:1px solid #ddd;border-radius:8px;display:grid;gap:6px;font-size:16px}
+.show-steps li.todo{color:#999}
+.show-steps li.now{color:#e8542b}
+.show-steps li.done{color:#111}
+.show-steps li.done::marker{content:'✓  '}
+
+/* Datapagina */
+.data-table{width:100%;border-collapse:collapse;font-size:14px}
+.data-table th{text-align:left;font:12px var(--mono);color:#777;font-weight:400;padding:6px 8px;border-bottom:1px solid #ddd}
+.data-table td{padding:7px 8px;border-bottom:1px solid #eee;vertical-align:top}
+.data-table.small td,.data-table.small th{font-size:12px;white-space:nowrap}
+.bar{display:block;height:10px;border-radius:5px;background:#eee;min-width:60px}
+.bar i{display:block;height:100%;border-radius:5px;background:#e8542b}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.q-card h3{margin:0 0 2px;font-size:16px}

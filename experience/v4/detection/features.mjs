@@ -6,7 +6,9 @@ const SECTORS = 8;
 const RIM_BINS = 32;
 
 /** Vaste maskers per (N, uitsluitingsverhouding). Eén keer berekend, daarna hergebruikt. */
-export function createGeometry(N, exclusion = 0.19, rimInner = 0.78, rimOuter = 0.98) {
+// ex, ey: verschuiving van het binnenste cirkeltje (de elektrode) t.o.v. het middelpunt, als fractie van de straal.
+// Hoeken en sectoren worden vanuit dat punt gemeten: de stralen vertrekken vanuit de elektrode.
+export function createGeometry(N, exclusion = 0.19, rimInner = 0.78, rimOuter = 0.98, ex = 0, ey = 0) {
   const c = N / 2, R = N / 2 - 0.5;
   const size = N * N;
   const inCircle = new Uint8Array(size);
@@ -21,16 +23,17 @@ export function createGeometry(N, exclusion = 0.19, rimInner = 0.78, rimOuter = 
     if (r > 1) continue;
     inCircle[i] = 1; circleCount++;
     // Hoek met de klok mee vanaf bovenaan (zoals Test 03/05).
-    let a = Math.atan2(dx, -dy); if (a < 0) a += Math.PI * 2;
+    const ddx = dx - ex * R, ddy = dy - ey * R, rE = Math.hypot(ddx, ddy) / R; // t.o.v. de elektrode
+    let a = Math.atan2(ddx, -ddy); if (a < 0) a += Math.PI * 2;
     cosA[i] = Math.sin(a); sinA[i] = -Math.cos(a); // eenheidsvector in beeldrichting (x, y)
-    if (r >= exclusion) {
+    if (rE >= exclusion) {
       inAnnulus[i] = 1;
       sector0[i] = Math.floor(a / (Math.PI * 2 / SECTORS)) % SECTORS;
       sector1[i] = Math.floor(((a - Math.PI / SECTORS + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2 / SECTORS)) % SECTORS;
     }
     if (r >= rimInner && r <= rimOuter) rimBin[i] = Math.floor(a / (Math.PI * 2 / RIM_BINS)) % RIM_BINS;
   }
-  return { N, exclusion, inCircle, inAnnulus, sector0, sector1, rimBin, cosA, sinA, circleCount };
+  return { N, exclusion, ex, ey, inCircle, inAnnulus, sector0, sector1, rimBin, cosA, sinA, circleCount };
 }
 
 /** Concentratiescore uit Test 03/05: 100 × (8 Σp² − 1) / 7, met p = genormaliseerde sectorpercentages. */

@@ -8,42 +8,59 @@
   <link rel="stylesheet" href="./phone.css">
 </head>
 <body>
-  <div class="glow" aria-hidden="true"></div>
+  <!-- Achtergrond: een rustige versie van het energieveld, in de kleuren van het deel van Breath dat nu speelt. -->
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
 
   <!-- 1 · Welkom -->
   <section id="intro" class="screen active">
     <p class="eyebrow">Energy Never Dies</p>
-    <h1>Laat je energie<br>door het veld gaan.</h1>
-    <p class="lead">Teken met je vinger op je scherm. Je lichtspoor verschijnt op de muur, waar je het tekent.</p>
-    <p class="label">Kies je kleur</p>
+    <h1>Jouw energie,<br>op de muur.</h1>
+    <p class="lead">Teken met je vinger. Waar jij tekent, beweegt de energie op de muur met je mee.</p>
+    <p class="label">Kies je kleur, die zie je terug in het beeld</p>
     <div class="swatches" id="swatches" role="radiogroup" aria-label="Kleur"></div>
-    <button id="begin" class="primary">Begin</button>
+    <button id="begin" class="primary">Begin met tekenen</button>
     <p class="fine">Anoniem. Er wordt niets over jou bewaard.</p>
   </section>
 
   <!-- 2 · Tekenen -->
   <section id="draw" class="screen">
     <canvas id="pad" aria-label="Tekenvlak: sleep met je vinger"></canvas>
-    <div class="draw-top"><span id="status" class="status">Verbinden…</span></div>
-    <p class="hint" id="hint">Sleep met je vinger</p>
-    <div class="draw-bottom"><button id="done" class="ghost">Klaar</button></div>
+    <div class="draw-top">
+      <button class="back" data-back="intro" aria-label="Terug naar je kleur">‹ Kleur</button>
+      <span id="status" class="status">Verbinden…</span>
+      <span class="dot-me" aria-hidden="true"></span>
+    </div>
+    <p class="hint" id="hint">Sleep met je vinger<br><small>en kijk naar de muur</small></p>
+    <div class="draw-bottom">
+      <button id="done" class="cta">Klaar met tekenen <span>→</span></button>
+    </div>
   </section>
 
-  <!-- 3 · Vragen -->
-  <section id="ask" class="screen scroll">
-    <p class="eyebrow">Nog even</p>
-    <h2>Een paar korte vragen</h2>
-    <p class="lead">Ze helpen mij om de installatie beter te maken. Tik gewoon wat past; overslaan mag ook.</p>
-    <form id="form" novalidate></form>
-    <button id="send" class="primary">Verstuur</button>
+  <!-- 3 · Afsluiting -->
+  <section id="end" class="screen">
+    <button class="back top" data-back="draw">‹ Verder tekenen</button>
+    <div class="end-body">
+      <span class="me-glow" aria-hidden="true"></span>
+      <p class="eyebrow">Energy Never Dies</p>
+      <h1>Je energie is<br>doorgegeven.</h1>
+      <p class="lead">Je tekening bewoog even mee en ging daarna op in het veld. Energie verdwijnt niet, ze verandert van vorm.</p>
+      <div class="end-actions">
+        <button id="again" class="primary">Nog eens tekenen</button>
+        <button id="toAsk" class="secondary">Help me met 4 korte vragen</button>
+        <p id="thanksNote" class="fine" hidden>Dank je voor je antwoorden.</p>
+      </div>
+    </div>
+    <div class="end-foot"></div>
   </section>
 
-  <!-- 4 · Bedankt -->
-  <section id="thanks" class="screen">
-    <p class="eyebrow">Bedankt</p>
-    <h1>Je energie<br>blijft hier.</h1>
-    <p class="lead" id="sent">Je antwoorden worden verstuurd…</p>
-    <button id="again" class="ghost">Nog eens tekenen</button>
+  <!-- 4 · Vragen (vrijblijvend, één per pagina, vanuit questions.js) -->
+  <section id="ask" class="screen">
+    <div class="ask-top">
+      <button class="back" id="askBack" aria-label="Terug">‹ Terug</button>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+    </div>
+    <div class="ask-body" id="askBody"></div>
   </section>
 
   <script type="module" src="./phone.js"></script>
