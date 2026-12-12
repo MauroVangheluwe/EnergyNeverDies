@@ -21,7 +21,7 @@ function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.tab);
-  if (b.dataset.tab === 'data') renderData();
+  if (b.dataset.tab === 'data') { renderData(); askSummary(); }
   if (b.dataset.tab === 'notities') renderNotes();
   scrollTo(0, 0);
 });
@@ -72,12 +72,26 @@ const optionsOf = q => [...document.querySelectorAll(`[data-q="${q}"] .chip`)].m
 function rows(map, total) {
   return [...map].map(([k, v]) => `<div class="row"><span>${esc(k || '—')}</span><span>${v}${total ? ` · ${Math.round(v / total * 100)}%` : ''}</span></div>`).join('');
 }
+const tiles = list => list.map(([k, v]) => `<div><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`).join('');
+const pct = (a, b) => b ? `${Math.round(a / b * 100)}%` : '—';
+function renderInstall(m) {
+  if (!m) return;
+  $('instInfo').textContent = `${m.label} · bijgewerkt ${clock(m.at)}`;
+  $('instGrid').innerHTML = tiles([['Telefoonbezoeken', m.n], ['Tekenden', `${m.drew} · ${pct(m.drew, m.n)}`], ['Tekening verstuurd', `${m.sent} · ${pct(m.sent, m.n)}`],
+    ['Klaar met tekenen', `${m.done} · ${pct(m.done, m.n)}`], ['Vragen afgerond', `${m.fbDone} · ${pct(m.fbDone, m.n)}`], ['Samen getekend', `${m.together} · ${pct(m.together, m.n)}`],
+    ['Eerste aanraking', m.first == null ? '—' : `${m.first} s`], ['Actieve tekentijd', m.active == null ? '—' : `${m.active} s`],
+    ['Aanrakingen bol', m.touches], ['Vastgehouden', m.touchMed == null ? '—' : `${m.touchMed} s`], ['Fouten', m.errors]]);
+  $('instQ').innerHTML = Object.entries(m.q || {}).map(([q, opts]) => { const tot = Object.values(opts).reduce((a, b) => a + b, 0);
+    return `<h3>${esc(q)}</h3><div class="rows">${Object.entries(opts).map(([o, c]) => `<div class="row"><span>${esc(o)}</span><span>${c} · ${pct(c, tot)}</span></div>`).join('')}</div>`; }).join('');
+}
+let lastSum = 0;
+function askSummary() { if ($('data').hidden) return; clients.forEach(c => c.connected && c.publish(`${TOPIC}/veld`, '{"kind":"sum"}'));
+  if (lastSum && Date.now() - lastSum > 25000) $('instInfo').textContent = 'Geen antwoord van de Mac. Staat de projectie aan?'; else if (!lastSum) $('instInfo').textContent = 'Ophalen bij de Mac…'; }
 function renderData() {
   const obs = load(KEY_OBS), n = obs.length;
   const groep = count(obs.map(o => o.groep).filter(Boolean), optionsOf('groep'));
   const beide = obs.filter(o => o.gedrag.includes('Probeert beide interacties')).length;
-  $('stats').innerHTML = `<div><b>${n}</b><small>bezoekers</small></div><div><b>${groep.get('Groep') || 0}</b><small>in groep</small></div>`
-    + `<div><b>${obs.filter(o => o.gedrag.includes('Heeft hulp nodig')).length}</b><small>hulp nodig</small></div><div><b>${beide}</b><small>beide interacties</small></div>`;
+  $('stats').innerHTML = tiles([['Bezoekers', n], ['In groep', groep.get('Groep') || 0], ['Hulp nodig', obs.filter(o => o.gedrag.includes('Heeft hulp nodig')).length], ['Beide interacties', beide]]);
   $('sumEerste').innerHTML = rows(count(obs.map(o => o.eerste).filter(Boolean), optionsOf('eerste')), n);
   const g = new Map(optionsOf('gedrag').map(v => [v, 0])); obs.forEach(o => o.gedrag.forEach(v => g.set(v, (g.get(v) || 0) + 1)));
   $('sumGedrag').innerHTML = rows(g, n);
@@ -121,6 +135,7 @@ const clients = brokers().map(url => {
   c.on('message', (topic, buf) => { try {
     const sub = topic.slice(TOPIC.length + 1), m = JSON.parse(buf.toString());
     if (sub === 'alive') { lastMsg = m; lastAlive = Date.now(); }
+    else if (sub === 'ack/veld-sum') { lastSum = Date.now(); renderInstall(m); }
     else if (sub.startsWith('ack/veld-')) confirmed(sub.slice(9));
   } catch {} });
   return c;
@@ -142,9 +157,10 @@ function renderStatus() {
     if (st.err) r.push(['Laatste fout', st.err]);
   } else if (lastMsg) r.push(['Details', 'herstart de projectie om meer te zien']);
   $('statusRows').innerHTML = r.length ? r.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('') : '<div class="row"><span>Nog geen gegevens</span><span></span></div>';
-  $('brokerRows').innerHTML = clients.map(c => `<div class="row"><span>${esc(c.url.replace(/^wss?:\/\//, '').split(/[:/]/)[0])}</span><span>${c.connected ? 'verbonden' : 'geen verbinding'}</span></div>`).join('');
+  $('brokerRows').innerHTML = clients.map(c => `<div class="row"><span>${esc(c.url.replace(/^wss?:\/\//, '').split(/[:/]/)[0])}</span><span>${c.connected ? 'verbonden' : online ? 'reserve · niet nodig' : 'geen verbinding'}</span></div>`).join('');
 }
 setInterval(renderStatus, 1000);
+setInterval(askSummary, 8000);
 
 // ---------- Naar de Mac sturen (tot bevestigd) ----------
 function markDeleted(x) { if (!x?.id) return; const d = load(KEY_DEL); d.push({ id: x.id, ok: false }); save(KEY_DEL, d); flush(); }

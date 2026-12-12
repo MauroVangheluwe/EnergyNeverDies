@@ -10,7 +10,8 @@ import { loadLayout } from './output-layout.mjs';
 import { partColorsAt } from './engine/part-colors.mjs';
 import { Trails } from './engine/trails.mjs';
 import { Gestures } from './engine/gestures.mjs';
-import { Recorder, currentRun } from './engine/data.mjs';
+import { Recorder, currentRun, runs, phones as storedPhones, touches as storedTouches } from './engine/data.mjs';
+import { QUESTIONS } from './phone/questions.js';
 import { InstallationLink } from './phone/link.mjs';
 import { log } from './engine/log.mjs';
 import { Pair, isPair } from './pair.mjs';
@@ -121,6 +122,18 @@ function storeVeld(m) {
   try { fetch('/__veld', { method: 'POST', body: JSON.stringify({ ...m, ontvangen: new Date().toISOString(), run: all[m.id]?.run || currentRun() }) }).catch(() => {}); } catch {}
   return true;
 }
+// Korte samenvatting van de automatische gegevens van de lopende voorstelling, voor de Veld-pagina (alleen aantallen).
+function installSummary() {
+  recorder.flush();
+  const run = currentRun(), label = run === 'los' ? 'Zonder voorstelling' : (runs().find(r => r.id === run)?.label || 'Voorstelling');
+  const ph = Object.values(storedPhones()).filter(p => (p.run || 'los') === run), to = storedTouches().filter(t => (t.run || 'los') === run);
+  const med = a => { const b = a.filter(x => x > 0).sort((x, y) => x - y); return b.length ? +b[Math.floor(b.length / 2)].toFixed(1) : null; };
+  const q = {}; for (const x of QUESTIONS) { q[x.q] = {}; for (const o of x.options) q[x.q][o] = ph.filter(p => p.answers?.[x.id] === o).length; }
+  return { label, n: ph.length, drew: ph.filter(p => p.drawStarted).length, sent: ph.filter(p => p.sent > 0).length, done: ph.filter(p => p.done > 0).length,
+    fbStarted: ph.filter(p => p.fbStarted).length, fbDone: ph.filter(p => p.fbDone).length, together: ph.filter(p => p.together > 1).length,
+    first: med(ph.map(p => p.firstSec)), active: med(ph.map(p => p.activeSec)), errors: ph.filter(p => p.errors > 0).length,
+    touches: to.length, touchMed: med(to.map(t => t.dur)), q, at: new Date().toISOString() };
+}
 // Huidige kleuren (per deel, al gemengd) als '#RRGGBB' voor de achtergrond op de telefoons.
 const toHex = rgb => '#' + rgb.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 function currentHex() {
@@ -132,6 +145,7 @@ function phonesOn(on) {
     try {
       phones = new InstallationLink((sub, data, reply) => {
         if (sub === 'draw') { trails.add(data); lastDrawAt = Date.now(); }
+        else if (sub === 'veld' && data?.kind === 'sum') { try { reply('ack/veld-sum', installSummary()); } catch {} }
         else if (sub === 'veld' && storeVeld(data)) reply(`ack/veld-${data.id}`, { ok: 1 });
         else if (sub === 'answer' && storeAnswer(data)) reply(`ack/${data.id}`, { n: data.n });
         else if (sub === 'session' && recorder.phone(data, together.get(String(data.sid).slice(0, 16)) || 0)) reply(`ack/${String(data.sid).slice(0, 16)}`, { sv: data.v });

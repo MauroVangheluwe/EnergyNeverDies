@@ -4,65 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#05060c">
-<title>Energy Never Dies · Veld</title>
+<meta name="theme-color" content="#ffffff">
+<title>V4 — Veld</title>
+<link rel="stylesheet" href="../../../style.css"><link rel="stylesheet" href="../../../tests/test-page.css"><link rel="stylesheet" href="../v4.css">
 <style>
-  :root { --bg:#05060c; --card:#0d1020; --line:#1d2240; --txt:#eef0ff; --dim:#8a90b8; --acc:#f4f6ff; --ok:#3ee08f; --warn:#ffb347; --bad:#ff5a6a; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; background:var(--bg); color:var(--txt); font:16px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; }
-  header { position:sticky; top:0; z-index:5; background:rgba(5,6,12,.94); backdrop-filter:blur(8px); padding:calc(env(safe-area-inset-top) + 14px) 18px 0; border-bottom:1px solid var(--line); }
-  .brand { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
-  nav { display:flex; gap:4px; margin-top:10px; }
-  nav button { flex:1; background:none; border:0; color:var(--dim); font:inherit; font-size:15px; padding:10px 0 12px; border-bottom:2px solid transparent; }
-  nav button.on { color:var(--txt); border-color:var(--acc); }
-  main { padding:18px 18px calc(env(safe-area-inset-bottom) + 110px); }
-  section[hidden] { display:none; }
-  h2 { font-size:22px; font-weight:500; margin:0 0 2px; }
-  .sub { color:var(--dim); font-size:13px; margin-bottom:18px; }
-  h3 { font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--dim); margin:22px 0 8px; text-transform:uppercase; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { border:1px solid var(--line); background:var(--card); color:var(--txt); font:inherit; font-size:15px; padding:11px 14px; border-radius:999px; }
-  .chip.on { background:var(--acc); color:#05060c; border-color:var(--acc); }
-  textarea { width:100%; min-height:84px; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; padding:12px; font:inherit; resize:vertical; }
-  .bar { position:fixed; left:0; right:0; bottom:0; padding:12px 18px calc(env(safe-area-inset-bottom) + 12px); background:linear-gradient(transparent, var(--bg) 30%); }
-  .primary { width:100%; background:var(--acc); color:#05060c; border:0; border-radius:999px; font:inherit; font-weight:600; font-size:17px; padding:16px; }
-  .ghost { background:none; border:1px solid var(--line); color:var(--txt); border-radius:999px; font:inherit; padding:11px 16px; }
-  .rows { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
-  .row { display:flex; justify-content:space-between; gap:12px; padding:13px 14px; border-top:1px solid var(--line); }
-  .row:first-child { border-top:0; }
-  .row span:first-child { color:var(--dim); }
-  .row span:last-child { text-align:right; }
-  .big { display:flex; align-items:center; gap:12px; padding:16px; border-radius:16px; background:var(--card); border:1px solid var(--line); margin-bottom:12px; }
-  .dot { width:14px; height:14px; border-radius:50%; background:var(--dim); flex:none; }
-  .dot.ok { background:var(--ok); box-shadow:0 0 12px var(--ok); } .dot.warn { background:var(--warn); } .dot.bad { background:var(--bad); }
-  .big b { font-size:18px; font-weight:600; display:block; } .big small { color:var(--dim); }
-  .note { color:var(--dim); font-size:13px; margin-top:14px; }
-  .item { padding:12px 14px; border-top:1px solid var(--line); display:flex; gap:10px; align-items:flex-start; }
-  .item:first-child { border-top:0; }
-  .item div { flex:1; font-size:14px; } .item small { color:var(--dim); display:block; }
-  .item button { background:none; border:0; color:var(--dim); font-size:20px; padding:0 4px; }
-  .toast { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 90px); transform:translateX(-50%); background:var(--acc); color:#05060c; padding:10px 16px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:9; }
-  .toast.show { opacity:1; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  .stat { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .stat div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
-  .stat b { display:block; font-size:24px; font-weight:500; } .stat small { color:var(--dim); }
+  body.test-page { padding-bottom: env(safe-area-inset-bottom); }
+  .top { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--ink); padding-top: env(safe-area-inset-top); }
+  .top header { border-bottom: 0; }
+  nav.tabs { display: flex; border-top: 1px solid var(--line); }
+  nav.tabs button { flex: 1; border: 0; border-right: 1px solid var(--line); font-size: 13px; padding: 12px 0; background: #fff; }
+  nav.tabs button:last-child { border-right: 0; }
+  nav.tabs button.on { background: var(--ink); color: #fff; }
+  main { padding-top: 28px !important; padding-bottom: 120px !important; }
+  section[hidden] { display: none; }
+  .test-heading h1 { font-size: 44px; margin: 8px 0 6px; }
+  .test-heading .intro { font-size: 17px; margin-bottom: 8px; }
+  .test-page h3 { font: 500 13px var(--mono); text-transform: uppercase; letter-spacing: .04em; margin: 26px 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { font-size: 14px; padding: 11px 13px; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  .chips button:hover:not(:disabled):not(.on) { background: #fff; color: var(--ink); }
+  textarea { font-size: 16px; }
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px); background: #fff; border-top: 1px solid var(--ink); z-index: 4; }
+  .savebar button { width: 100%; font-size: 16px; padding: 16px; }
+  .rows { border-top: 2px solid var(--ink); }
+  .row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font: 14px var(--mono); }
+  .row span:first-child { color: var(--muted); }
+  .row span:last-child { text-align: right; }
+  .alive { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); margin-bottom: 18px; }
+  .alive b { display: block; font: 900 24px/1.1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+  .alive small { font: 13px var(--mono); color: var(--muted); }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--line); flex: none; }
+  .dot.ok { background: var(--good); } .dot.warn { background: #f0a020; } .dot.bad { background: var(--accent); }
+  .item { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .item div { flex: 1; } .item small { display: block; font: 12px var(--mono); color: var(--muted); }
+  .item button { border: 0; padding: 0 6px; font-size: 20px; background: none; }
+  .status-grid { margin-top: 4px; margin-bottom: 8px; }
+  .status-grid strong { text-transform: none; }
+  .status-grid div { border-top: 1px solid var(--ink); padding-top: 8px; }
+  .status-grid small { font: 12px var(--mono); color: var(--muted); }
+  .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 110px); transform: translateX(-50%); background: var(--ink); color: #fff; font: 14px var(--mono); padding: 10px 16px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .note { font: 13px/1.5 var(--mono); color: var(--muted); margin-top: 14px; }
+  .bars .row span:last-child { min-width: 70px; }
 </style>
 </head>
-<body>
-<header>
-  <div class="brand">Energy Never Dies — Field research</div>
-  <nav>
+<body class="test-page">
+<div class="top">
+  <header><span>Energy Never Dies · V4</span><span>Veld</span></header>
+  <nav class="tabs">
     <button data-tab="bezoeker" class="on">Bezoeker</button>
     <button data-tab="notities">Notities</button>
     <button data-tab="data">Data</button>
     <button data-tab="status">Status</button>
   </nav>
-</header>
+</div>
 <main>
   <section id="bezoeker">
-    <h2 id="visitorTitle">Bezoeker 01</h2>
-    <div class="sub" id="savedCount">0 opgeslagen</div>
+    <div class="test-heading">
+      <p class="eyebrow"><span class="accent">V4</span> · Field research</p>
+      <h1 id="visitorTitle">Bezoeker 01</h1>
+      <p class="intro" id="savedCount">0 opgeslagen</p>
+    </div>
     <h3>Alleen of in groep?</h3>
     <div class="chips" data-q="groep" data-single>
       <button class="chip">Alleen</button><button class="chip">Groep</button><button class="chip">Onbekend</button>
@@ -85,43 +88,61 @@
     </div>
     <h3>Extra observatie (optioneel)</h3>
     <textarea id="extra" placeholder="Wat viel op? Geen namen of beschrijvingen van personen."></textarea>
-    <div class="bar"><button class="primary" id="save">Opslaan &amp; volgende bezoeker</button></div>
+    <div class="savebar"><button class="primary" id="save">Opslaan &amp; volgende bezoeker</button></div>
   </section>
 
   <section id="notities" hidden>
-    <h2>Notities</h2>
-    <div class="sub">Losse vaststellingen tijdens de avond, met het uur erbij.</div>
+    <div class="test-heading">
+      <p class="eyebrow"><span class="accent">V4</span> · Field research</p>
+      <h1>Notities</h1>
+      <p class="intro">Losse vaststellingen, met het uur erbij.</p>
+    </div>
     <textarea id="noteText" placeholder="Bv. veel bezoekers tegelijk aan de bol, geluid te luid, QR-bord slecht zichtbaar…"></textarea>
-    <div class="actions"><button class="ghost" id="noteSave">Notitie bewaren</button></div>
+    <div class="actions"><button class="primary" id="noteSave">Notitie bewaren</button></div>
     <h3>Bewaard</h3>
     <div class="rows" id="noteList"></div>
   </section>
 
   <section id="data" hidden>
-    <h2>Data</h2>
-    <div class="sub">Alles staat alleen op deze telefoon. Exporteer op het einde van de avond.</div>
-    <div class="stat" id="stats"></div>
-    <h3>Eerste actie</h3><div class="rows" id="sumEerste"></div>
-    <h3>Gedrag (aantal bezoekers)</h3><div class="rows" id="sumGedrag"></div>
-    <h3>Verblijfsduur</h3><div class="rows" id="sumDuur"></div>
-    <h3>Exporteren</h3>
-    <div class="actions">
-      <button class="ghost" id="csvObs">Bezoekers (CSV)</button>
-      <button class="ghost" id="csvNotes">Notities (CSV)</button>
+    <div class="test-heading">
+      <p class="eyebrow"><span class="accent">V4</span> · Gegevens</p>
+      <h1>Data</h1>
+      <p class="intro">Automatisch van de installatie, en je eigen observaties.</p>
     </div>
-    <h3>Laatst opgeslagen</h3>
-    <div class="rows" id="obsList"></div>
-    <div class="actions"><button class="ghost" id="wipe">Alles wissen…</button></div>
+    <div class="panel">
+      <h2>Installatie</h2>
+      <p class="note" id="instInfo">Ophalen bij de Mac…</p>
+      <div class="status-grid" id="instGrid"></div>
+      <div id="instQ"></div>
+    </div>
+    <div class="panel">
+      <h2>Mijn observaties</h2>
+      <div class="status-grid" id="stats"></div>
+      <h3>Eerste actie</h3><div class="rows" id="sumEerste"></div>
+      <h3>Gedrag (aantal bezoekers)</h3><div class="rows" id="sumGedrag"></div>
+      <h3>Verblijfsduur</h3><div class="rows" id="sumDuur"></div>
+      <h3>Exporteren</h3>
+      <div class="actions">
+        <button id="csvObs">Bezoekers CSV ↓</button>
+        <button id="csvNotes">Notities CSV ↓</button>
+      </div>
+      <h3>Laatst opgeslagen</h3>
+      <div class="rows" id="obsList"></div>
+      <div class="actions"><button class="subtle" id="wipe">Alles wissen op deze telefoon…</button></div>
+    </div>
   </section>
 
   <section id="status" hidden>
-    <h2>Installatie</h2>
-    <div class="sub">Live, via dezelfde verbinding als de telefoons van bezoekers. Alleen bekijken.</div>
-    <div class="big"><span class="dot" id="aliveDot"></span><div><b id="aliveText">Zoeken…</b><small id="aliveSub"></small></div></div>
+    <div class="test-heading">
+      <p class="eyebrow"><span class="accent">V4</span> · Status</p>
+      <h1>Installatie</h1>
+      <p class="intro">Live. Alleen bekijken.</p>
+    </div>
+    <div class="alive"><span class="dot" id="aliveDot"></span><div><b id="aliveText">Zoeken…</b><small id="aliveSub"></small></div></div>
     <div class="rows" id="statusRows"></div>
     <h3>Verbinding van deze telefoon</h3>
     <div class="rows" id="brokerRows"></div>
-    <p class="note">Aanpassen gebeurt op de Mac, in het dashboard. Zo kan niemand anders via internet aan de installatie komen.</p>
+    <p class="note">Er zijn drie gratis berichtendiensten. Eén werkende is genoeg; de andere zijn reserve.<br>Aanpassen gebeurt op de Mac, in het dashboard.</p>
   </section>
 </main>
 <div class="toast" id="toast"></div>
