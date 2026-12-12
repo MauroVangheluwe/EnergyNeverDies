@@ -10,7 +10,7 @@ import { loadLayout } from './output-layout.mjs';
 import { partColorsAt } from './engine/part-colors.mjs';
 import { Trails } from './engine/trails.mjs';
 import { Gestures } from './engine/gestures.mjs';
-import { Recorder } from './engine/data.mjs';
+import { Recorder, currentRun } from './engine/data.mjs';
 import { InstallationLink } from './phone/link.mjs';
 import { log } from './engine/log.mjs';
 import { Pair, isPair } from './pair.mjs';
@@ -81,6 +81,7 @@ const trails = new Trails();
 const recorder = new Recorder();      // onderzoeksgegevens per voorstelling (gebundeld weggeschreven)
 const gestures = new Gestures(trails); // extra effecten A–E (standaard uit)
 let phones = null;
+let liveStatus = null, lastDrawAt = 0; // korte status voor de beheerpagina op de telefoon (geen beelden, geen persoonsgegevens)
 const ANSWERS = 'env4-answers';
 // Hoeveel bezoekers tekenden tegelijk met deze bezoeker (maximum), voor het antwoord in de CSV.
 const together = new Map();
@@ -101,6 +102,25 @@ function storeAnswer(m) {
   try { localStorage.setItem(ANSWERS, JSON.stringify(all)); } catch {}
   if (same < 0) log('phone-answer'); return true;
 }
+// Veldonderzoek van de maker (observaties en notities vanaf de Veld-pagina): bewaard op de Mac,
+// in de browser én als reservebestand in het project (experience/v4/veld-data/veld.jsonl).
+const VELD = 'env4-veld';
+const clip = (x, n) => String(x ?? '').slice(0, n);
+function storeVeld(m) {
+  if (!m || typeof m.id !== 'string' || !/^[a-z0-9-]{4,40}$/i.test(m.id) || !['obs', 'note', 'del'].includes(m.kind)) return false;
+  let all = {}; try { all = JSON.parse(localStorage.getItem(VELD) || '{}'); } catch {}
+  if (m.kind === 'del') { if (all[m.id]) all[m.id].deleted = true; }
+  else {
+    if (!all[m.id] && Object.keys(all).length > 5000) return false;
+    all[m.id] = m.kind === 'obs'
+      ? { kind: 'obs', id: m.id, n: +m.n || 0, t: clip(m.t, 30), run: all[m.id]?.run || currentRun(), groep: clip(m.groep, 30), eerste: clip(m.eerste, 40),
+          gedrag: (Array.isArray(m.gedrag) ? m.gedrag : []).slice(0, 12).map(g => clip(g, 40)), duur: clip(m.duur, 30), extra: clip(m.extra, 600) }
+      : { kind: 'note', id: m.id, t: clip(m.t, 30), run: all[m.id]?.run || currentRun(), text: clip(m.text, 1000) };
+  }
+  try { localStorage.setItem(VELD, JSON.stringify(all)); } catch {}
+  try { fetch('/__veld', { method: 'POST', body: JSON.stringify({ ...m, ontvangen: new Date().toISOString(), run: all[m.id]?.run || currentRun() }) }).catch(() => {}); } catch {}
+  return true;
+}
 // Huidige kleuren (per deel, al gemengd) als '#RRGGBB' voor de achtergrond op de telefoons.
 const toHex = rgb => '#' + rgb.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 function currentHex() {
@@ -111,10 +131,11 @@ function phonesOn(on) {
   if (on && !phones) {
     try {
       phones = new InstallationLink((sub, data, reply) => {
-        if (sub === 'draw') trails.add(data);
+        if (sub === 'draw') { trails.add(data); lastDrawAt = Date.now(); }
+        else if (sub === 'veld' && storeVeld(data)) reply(`ack/veld-${data.id}`, { ok: 1 });
         else if (sub === 'answer' && storeAnswer(data)) reply(`ack/${data.id}`, { n: data.n });
         else if (sub === 'session' && recorder.phone(data, together.get(String(data.sid).slice(0, 16)) || 0)) reply(`ack/${String(data.sid).slice(0, 16)}`, { sv: data.v });
-      }, () => ({ part: v.passage, c: currentHex() }));
+      }, () => ({ part: v.passage, c: currentHex(), st: liveStatus }));
     } catch (e) { error('Telefoonverbinding: ' + e.message); }
   } else if (!on && phones) { phones.close(); phones = null; }
 }
@@ -303,6 +324,9 @@ setInterval(() => {
     uptimeS: Math.round((Date.now() - startedAt) / 1000), errors
   };
   channel.postMessage(status);
+  try { liveStatus = { fps: Math.round(fps), t: Math.round(status.time), d: Math.round(status.duration), play: status.playing, click: status.needsClick,
+    cam: String(status.camera).slice(0, 40), det: status.detection, m: status.method, n: status.touches, scr: status.screen,
+    draw: status.phones.drawing, ld: lastDrawAt ? Math.round((Date.now() - lastDrawAt) / 1000) : -1, up: status.uptimeS, err: errors.length ? String(errors.at(-1)).slice(0, 80) : '' }; } catch {}
   $('hud').textContent = `${fps.toFixed(0)} beelden/s · ${status.screen} · scène ${status.resolution}\n${fmt(status.time)} ${status.passage} · ${status.playing ? 'speelt' : 'gepauzeerd'}\nCamera: ${status.camera} · detectie ${status.method}: ${status.detection}\nHuman Energy ${(status.human * 100).toFixed(0)}% · aanrakingen ${status.touches}${errors.length ? '\nFout: ' + errors.at(-1) : ''}\nD = info · F = fullscreen · spatie = test-aanraking`;
 }, 500);
 // FPS en camerastatus één keer per minuut in het logboek.

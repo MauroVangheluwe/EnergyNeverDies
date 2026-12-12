@@ -22,7 +22,7 @@ function fillRuns() {
   sel.add(new Option('Alles samen', 'alle'));
   sel.value = keep; selected = sel.value;
 }
-$('run').onchange = e => { selected = e.target.value; render(); };
+$('run').onchange = e => { selected = e.target.value; render(); renderVeld(); };
 $('rename').onclick = () => { if (selected && !['los', 'alle'].includes(selected)) { renameRun(selected, $('label').value.trim() || 'Voorstelling'); fillRuns(); render(); } };
 $('del').onclick = () => {
   if (!selected || selected === 'alle') return alert('Kies eerst één voorstelling.');
@@ -95,6 +95,23 @@ $('csvSessions').onclick = () => {
 };
 $('csvTouches').onclick = () => { const { to } = data(); download(`plasmabol ${runName()}.csv`, ['tijd,voorstelling,duur_s,bron', ...to.map(t => [t.t, t.run, t.dur, t.src].map(cell).join(','))].join('\n')); };
 
-fillRuns(); render();
-setInterval(() => { fillRuns(); render(); }, 10000);
-addEventListener('storage', e => { if (/^env4-data/.test(e.key || '')) { fillRuns(); render(); } });
+// ---------- Veldonderzoek (van de Veld-pagina op de telefoon van de maker) ----------
+const GEDRAG = ['Bekijkt instructiebord', 'Raakt plasmabol aan', 'Scant QR-code', 'Tekent op telefoon', 'Kijkt naar resultaat', 'Interageert opnieuw', 'Probeert beide interacties', 'Stimuleert anderen', 'Heeft hulp nodig'];
+function veld() {
+  let all = {}; try { all = JSON.parse(localStorage.getItem('env4-veld') || '{}'); } catch {}
+  const list = Object.values(all).filter(x => !x.deleted && (selected === 'alle' || x.run === selected)).sort((a, b) => (a.t < b.t ? -1 : 1));
+  return { obs: list.filter(x => x.kind === 'obs'), notes: list.filter(x => x.kind === 'note') };
+}
+function renderVeld() {
+  const { obs, notes } = veld();
+  $('veldInfo').textContent = `${obs.length} geobserveerde bezoekers · ${notes.length} notities` + (obs.length ? '' : ' · open de Veld-pagina op je telefoon om te observeren');
+  $('veld').innerHTML = obs.length ? '<thead><tr><th>#</th><th>Tijd</th><th>Alleen/groep</th><th>Eerste actie</th><th>Gedrag</th><th>Duur</th><th>Extra</th></tr></thead><tbody>'
+    + obs.map(o => `<tr><td>${esc(o.n)}</td><td>${esc(fmtTime(o.t))}</td><td>${esc(o.groep)}</td><td>${esc(o.eerste)}</td><td>${esc(o.gedrag.join(', '))}</td><td>${esc(o.duur)}</td><td>${esc(o.extra)}</td></tr>`).join('') + '</tbody>' : '';
+}
+$('csvVeld').onclick = () => { const { obs } = veld(); download(`veldonderzoek ${runName()}.csv`, [['bezoeker', 'tijd', 'voorstelling', 'alleen_of_groep', 'eerste_actie', ...GEDRAG, 'verblijfsduur', 'extra'].map(cell).join(','),
+  ...obs.map(o => [o.n, o.t, o.run, o.groep, o.eerste, ...GEDRAG.map(g => o.gedrag.includes(g) ? 1 : 0), o.duur, o.extra].map(cell).join(','))].join('\n')); };
+$('csvVeldNotes').onclick = () => { const { notes } = veld(); download(`veldnotities ${runName()}.csv`, ['tijd,voorstelling,notitie', ...notes.map(x => [x.t, x.run, x.text].map(cell).join(','))].join('\n')); };
+
+fillRuns(); render(); renderVeld();
+setInterval(() => { fillRuns(); render(); renderVeld(); }, 10000);
+addEventListener('storage', e => { if (/^env4-(data|veld)/.test(e.key || '')) { fillRuns(); render(); renderVeld(); } });

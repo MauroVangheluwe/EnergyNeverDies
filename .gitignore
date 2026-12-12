@@ -10,3 +10,6 @@ _site/
 
 dist/
 logs/
+
+# Eigen veldobservaties (niet online zetten)
+experience/v4/veld-data/

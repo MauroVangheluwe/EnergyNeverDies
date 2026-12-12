@@ -52,7 +52,7 @@ export class InstallationLink {
     this.onMessage = onMessage; this.info = info; this.clients = [];
     for (const url of brokers()) {
       const c = mqtt.connect(url, options()); c.url = url;
-      c.on('connect', () => c.subscribe([`${TOPIC}/draw`, `${TOPIC}/answer`, `${TOPIC}/session`]));
+      c.on('connect', () => c.subscribe([`${TOPIC}/draw`, `${TOPIC}/answer`, `${TOPIC}/session`, `${TOPIC}/veld`]));
       c.on('message', (topic, buf) => {
         try { this.onMessage(topic.slice(TOPIC.length + 1), JSON.parse(buf.toString()), (sub, data) => c.publish(`${TOPIC}/${sub}`, JSON.stringify(data), { qos: 1 })); } catch {}
       });
